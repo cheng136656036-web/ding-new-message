@@ -949,11 +949,25 @@ const SFX = (() => {
     pop:     () => tone(600, .09, {to:950, vol:.1}),
     ring:    () => { for(let k=0;k<2;k++){ tone(440, .38, {vol:.05, at:k*.5}); tone(480, .38, {vol:.05, at:k*.5}); } },
   };
+  /* 真實音效檔（casper.tw 音效庫），還沒載入或載入失敗時用上面的合成音代替 */
+  const FILES = ['tap','key','type','shutter','pop','lock','bad','down','ding','alarm','good','heart','sparkle','swish','whoosh','title','dark','found','buzz','ring'];
+  const buf = {}; let loading = false;
+  function load(){
+    if(loading) return; loading = true;
+    try{ if(!ctx) ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
+    FILES.forEach(n => fetch('sfx/'+n+'.mp3').then(r => { if(!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(a => new Promise((res, rej) => ctx.decodeAudioData(a, res, rej))).then(b => { buf[n] = b; }).catch(() => {}));
+  }
+  function playBuf(n){
+    const c = ac(); if(!c || !buf[n]) return false;
+    const src = c.createBufferSource(), g = c.createGain(); src.buffer = buf[n]; g.gain.value = .9;
+    src.connect(g).connect(c.destination); src.start(); return true;
+  }
   return {
-    play(n){ if(muted || !bank[n]) return; try{ bank[n](); }catch(e){} },
+    play(n){ if(muted) return; load(); try{ if(!playBuf(n) && bank[n]) bank[n](); }catch(e){} },
     get muted(){ return muted; },
     toggle(){ muted = !muted; try{ localStorage.setItem('dingmsg-mute', muted?'1':'0'); }catch(e){} if(!muted) ac(); return muted; },
-    unlock(){ try{ if(!ctx) ctx = new (window.AudioContext||window.webkitAudioContext)(); ctx.resume(); }catch(e){} }
+    unlock(){ try{ if(!ctx) ctx = new (window.AudioContext||window.webkitAudioContext)(); ctx.resume(); }catch(e){} load(); }
   };
 })();
 const sfx = n => SFX.play(n);
