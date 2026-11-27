@@ -403,6 +403,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .tools{position:fixed;top:max(12px, env(safe-area-inset-top,0px));right:max(16px, env(safe-area-inset-right,0px));z-index:40;display:flex;gap:8px}
 /* iPhone：輸入框字小於 16px 會自動放大畫面，所以一律至少 16px；卡片含邊框不超出螢幕 */
 .card,.card.mys{box-sizing:border-box;max-width:100%}
+.card.mys{width:min(700px,100%)}
+.card *{box-sizing:border-box}
+.card .startgrid > *{min-width:0}
 input,select,textarea,.card input,.card select,.card.mys input,.card.mys select,.pwin{font-size:max(16px,1em)}
 #btn-more{display:none;font-size:18px;line-height:1;padding:4px 14px}
 #rotate{display:none}
