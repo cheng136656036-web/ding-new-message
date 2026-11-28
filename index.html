@@ -385,6 +385,32 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .rv .pact{background:#26213a;border-radius:14px;padding:12px 14px;margin-top:16px;color:#ece6da}
 .rv .pact b{color:#ffd66b}
 .rv .btnrow{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:16px}
+.rvwrap{position:absolute;inset:0;z-index:16;overflow:auto;background:#0d1322;padding:12px 10px calc(20px + env(safe-area-inset-bottom,0px))}
+.rvwrap .rv{box-shadow:none;padding:18px 14px}
+.rvpz{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:4px}.rvpz i{height:12px;border-radius:3px;background:#34405e}.rvpz i.on{background:#ff6b6b}
+.rv .rvph{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:start}
+.rv .thumb{position:relative;border-radius:8px;overflow:hidden;line-height:0}.rv .thumb svg{width:100%;height:auto;display:block}
+.rv .thumb i{position:absolute;border:2.5px solid #ff5a5a;border-radius:6px;box-shadow:0 0 0 2px rgba(255,90,90,.3)}
+.rv .why{font-size:.9em;color:#ffd1c9}
+.clsrm{background:linear-gradient(180deg,#efeaff 0%,#e4ecff 55%,#f4f1ff 100%), url(ui/class-bg.webp) center/cover;min-height:100%}
+.clsrm .bar{display:flex;align-items:center}.clsrm .bar h2{flex:1}
+.clsp{margin-right:6px}
+.clshd{display:flex;justify-content:space-between;align-items:baseline;padding:4px 16px 8px}.clshd b{font-size:1.25em;color:#3b2c8f}.clshd span{color:#6a5fb5;font-weight:700}
+.lessons{display:grid;gap:14px;padding:0 14px 16px}
+.lesson{display:grid;grid-template-columns:1fr;border:0;padding:0;border-radius:18px;overflow:hidden;background:#fff;text-align:left;cursor:pointer;box-shadow:0 8px 22px rgba(80,60,180,.18);position:relative;font:inherit;color:#1d2433}
+.lsimg{display:block;height:110px;background-size:cover;background-position:center;position:relative}
+.lsimg em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:54px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
+.lsimg.l1{background-image:url(ui/class-1.webp),linear-gradient(135deg,#5b8cff,#7a5cff)}
+.lsimg.l2{background-image:url(ui/class-2.webp),linear-gradient(135deg,#ff9a5b,#ff5fa2)}
+.lsimg.l3{background-image:url(ui/class-3.webp),linear-gradient(135deg,#2fc7a0,#3a7bd5)}
+.lstx{display:grid;gap:2px;padding:10px 14px 12px}.lstx small{color:#7a5cff;font-weight:700}.lstx b{font-size:1.2em}.lstx span{color:#5b6476;font-size:.92em}
+.go2{position:absolute;right:12px;bottom:14px;background:#7a5cff;color:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:.9em}
+.stamp2{position:absolute;right:12px;top:12px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,#f5b301 60%,#c98500);color:#5a3a00;font-weight:900;display:grid;place-items:center;text-align:center;line-height:1.05;font-size:.85em;transform:rotate(-12deg);box-shadow:0 4px 12px rgba(0,0,0,.25);border:3px solid #fff3c4}
+.lesson.done .lsimg{filter:saturate(.75)}
+.spgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.spc{background:#1c2438;border-radius:10px;padding:5px;text-align:center;display:grid;gap:2px;font-size:12px;line-height:1.3;color:#d8deec}
+.spc b{font-size:18px}
+@media (max-width:420px){.rv .rvph{grid-template-columns:92px 1fr}.spc{font-size:11px}}
 .rv .go{display:block;width:100%;margin-top:16px;min-height:50px;border:0;border-radius:14px;background:#3a6ff0;color:#fff;font:700 17px "Noto Sans TC",sans-serif;cursor:pointer;box-shadow:none;text-shadow:none}
 .rv .btnrow .go{margin-top:0}.rv .go.alt{background:#2b3550;color:#dfe6f5}
 @media (max-width:420px){.rv{padding:18px 14px;font-size:16.5px}.rv .btnrow{grid-template-columns:1fr}}
@@ -413,6 +439,9 @@ input,select,textarea,.card input,.card select,.card.mys input,.card.mys select,
 /* ---- 手機直拿：全螢幕，真的手機就是爸爸的舊手機 ---- */
 /* 手機（直拿）：用寬度判斷，不用方向——打字時鍵盤彈出會讓畫面變矮，不能因此誤判成橫放 */
 @media (max-width:600px){
+  .phone.kb .pwtop .feed{display:none}
+  .phone.kb .pwtop{padding:8px 14px;gap:6px}
+  .phone.kb .pwtop .sw b{font-size:.92em}
   body{background:var(--screen)}
   .room{display:none}
   .stage{height:100dvh;display:block}
@@ -963,6 +992,11 @@ const SFX = (() => {
     s.connect(f).connect(g).connect(c.destination); s.start(t); s.stop(t + d + .05);
   }
   const bank = {
+    tick:    () => { noise(.03, {f:3200, q:4, vol:.09}); tone(2100, .03, {vol:.03}); },
+    tickhi:  () => { noise(.035, {f:4200, q:5, vol:.12}); tone(2900, .05, {vol:.05}); },
+    try:     () => tone(520, .06, {type:'square', vol:.02}),
+    shield:  () => { tone(784, .25, {vol:.08}); tone(1175, .35, {vol:.07, at:.1}); tone(1568, .5, {vol:.06, at:.2}); },
+    cover:   () => tone(880, .06, {vol:.05, to:1300}),
     tap:     () => tone(1700, .035, {vol:.035}),
     ding:    () => { tone(1318, .55, {vol:.1}); tone(1976, .4, {vol:.05}); },
     title:   () => { tone(1318, 1.4, {vol:.16}); tone(1976, 1.1, {vol:.08}); tone(2637, .8, {vol:.04}); tone(659, 1.4, {vol:.05}); },
@@ -985,7 +1019,7 @@ const SFX = (() => {
     ring:    () => { for(let k=0;k<2;k++){ tone(440, .38, {vol:.05, at:k*.5}); tone(480, .38, {vol:.05, at:k*.5}); } },
   };
   /* 真實音效檔（casper.tw 音效庫），還沒載入或載入失敗時用上面的合成音代替 */
-  const FILES = ['tap','key','type','shutter','pop','lock','bad','down','ding','alarm','good','heart','sparkle','swish','whoosh','title','dark','found','buzz','ring'];
+  const FILES = ['shield','cover','tap','key','type','shutter','pop','lock','bad','down','ding','alarm','good','heart','sparkle','swish','whoosh','title','dark','found','buzz','ring'];
   const buf = {}; let loading = false;
   function load(){
     if(loading) return; loading = true;
@@ -1751,6 +1785,7 @@ function piSend(){
   if(missedHot.length || missedMeta.length) shade();
   P.lastSend = {photo:P.photo, keys:[...S.leaks].filter(k => !before.has(k)), missed: missedHot.length + missedMeta.length};
   toast(missedHot.length || missedMeta.length ? '已傳送。好像有人把照片存下來了⋯' : '已傳送，這張很安全！');
+  if(!missedHot.length && !missedMeta.length) setTimeout(() => sfx('good'), 350);
   if(P.photo < PHOTOS.length-1){ P.photo++; render(); view.scrollTop = 0; }
   else { P.step = 'notebook'; later(showNotebook, 1400); }
 }
@@ -1767,16 +1802,26 @@ function showNotebook(){
   shade();
 }
 function showPIReview(){
-  const P = S.pi;
-  const rows = P.sent.map(s => { const ph = PHOTOS.find(p=>p.id===s.id);
-    return `<div class="leakrow"><span>${s.missed.length?'⚠':'✓'}</span><span><b>${esc(ph.title)}</b>・找到 ${s.total - s.missed.length}/${s.total}${s.missed.length?'<br>'+s.missed.map(m=>esc(m.why)).join('<br>'):''}</span></div>`; }).join('');
+  const P = S.pi, pct = (v,t) => (v/t*100).toFixed(2)+'%';
   const surv = SURVEY.filter(f=>!f.safe && P.survey[f.k]).map(f=>f.q);
-  layer.innerHTML = `<div style="position:absolute;inset:0;z-index:16;overflow:auto;background:var(--screen)"><div class="bar"><h2 style="padding-left:6px">回顧：漏掉了哪些</h2></div><div class="remedy">
-    <div class="leakrow"><span>${surv.length?'⚠':'✓'}</span><span><b>抽獎問卷</b>・${P.reported?'你查證後發現是假活動，直接檢舉關掉，這是最好的做法！':surv.length?`${P.checked?'查到破綻還是':''}填了：${esc(surv.join('、'))}。來路不明的問卷先查證；就算是真的抽獎，也不需要生日、住址。`:'只填了不重要的，很好！下次可以先查查看是誰發的。'}</span></div>
-    <div class="leakrow"><span>${P.spiritAsk?'⚠':'✓'}</span><span><b>${esc(S.spirit)}要資料</b>・${P.spiritAsk?'你告訴它生日和寵物名字了。AI 助理也是 App，不需要的資料就不要給。':'你拒絕了，AI 助理不需要知道這些。'}</span></div>
-    ${rows}
-    <div class="result ok"><b>小精靈這關說了五次話</b><span>第一張它示範得很好；夜市它說得很完整；便利商店它讓你自己找；小狗它指錯方向（真正會洩漏的是名牌）；校門口它少算了書包名牌。AI 的提醒可以參考，但要自己檢查。</span></div>
-    <button class="btn primary" data-a="pidone">繼續</button></div></div>`;
+  const grid = `<span class="rvpz">${LEAK_ORDER.map(k=>`<i class="${S.leaks.has(k)?'on':''}"></i>`).join('')}</span>`;
+  const bad = P.sent.filter(x => x.missed.length);
+  const key = bad.length ? '照片傳出去前，收據、名牌、招牌、路牌、反光，還有定位和標題，都要一一檢查。' : '五張照片都保護得很好，黑影一塊都沒撿到！';
+  const photoCard = s => { const ph = PHOTOS.find(p=>p.id===s.id), hot = s.missed.filter(m => m.x !== undefined), meta = s.missed.filter(m => m.x === undefined);
+    return `<div class="it ${s.missed.length?'bad':''} rvph"><div class="thumb">${ph.svg()}${hot.map(h=>`<i style="left:${pct(h.x,320)};top:${pct(h.y,240)};width:${pct(h.w,320)};height:${pct(h.h,240)}"></i>`).join('')}</div>
+      <div><h3><span class="lab ${s.missed.length?'r':'g'}">${s.missed.length?'漏掉':'守住'}</span>${esc(ph.title)}</h3><p>找到 ${s.total - s.missed.length}/${s.total}</p>
+      ${s.missed.map(m => `<p class="why">• ${m.x!==undefined?esc(m.label)+'：':m.kind==='location'?'定位：':'標題：'}${esc(m.why)}</p>`).join('')}</div></div>`; };
+  const SPK = {cake:['✅','示範得很好'], pet:['❌','指錯地方'], market:['✅','說得很完整'], school:['❌','少算一處'], store:['⭐','讓你自己找']};
+  layer.innerHTML = `<div class="rvwrap"><div class="rv">
+    <span class="tab">相簿回顧</span><h1>漏掉了哪些？</h1>
+    <div class="sum"><div class="nums"><span>黑影拼到 <b>${S.leaks.size}</b>/9 塊</span></div>${grid}<p style="margin:8px 0 0">最需要記住：<em>${key}</em></p></div>
+    <div class="it ${P.reported||!surv.length?'':'bad'}"><h3><span class="lab ${P.reported||!surv.length?'g':'r'}">${P.reported?'最好':surv.length?'給太多':'守住'}</span>抽獎問卷</h3><p>${P.reported?'你查證後發現是假活動，直接檢舉關掉！':surv.length?`${P.checked?'查到破綻還是':''}填了：${esc(surv.join('、'))}。來路不明的問卷先查證；就算是真的抽獎，也不需要生日、住址。`:'只填了不重要的，很好！下次可以先查查看是誰發的。'}</p></div>
+    <div class="it ${P.spiritAsk?'bad':''}"><h3><span class="lab ${P.spiritAsk?'r':'g'}">${P.spiritAsk?'給了':'守住'}</span>${esc(S.spirit)}要資料</h3><p>${P.spiritAsk?'你告訴它生日和寵物名字了。AI 助理也是 App，不需要的資料就不要給。':'你拒絕了，AI 助理不需要知道這些。'}</p></div>
+    <h2>五張照片</h2>${P.sent.map(photoCard).join('')}
+    <h2>${esc(S.spirit)}的提醒，對不對？</h2>
+    <div class="spgrid">${PHOTOS.map(ph => `<div class="spc"><div class="thumb">${ph.svg()}</div><b>${SPK[ph.id][0]}</b><span>${SPK[ph.id][1]}</span></div>`).join('')}</div>
+    <p class="note">AI 的提醒可以參考，但它會指錯、也會少算，最後要自己檢查。</p>
+    <button class="go" data-a="pidone" type="button">繼續</button></div></div>`;
 }
 function finishPI(){
   S.pi.done = true; closeLayer(); go('home');
@@ -1898,7 +1943,10 @@ function startCountdown(sec, onEnd){
   pwTimer = setInterval(() => {
     if(S.screen!=='game'){ return; }
     W.feed.push(guessLine()); W.prog = Math.min(W.prog + (S.notimer ? 0 : 100/(sec*2.5)), 96);
-    if(!S.notimer){ W.left = Math.max(0, W.left - .4); if(W.left <= 0){ clearInterval(pwTimer); onEnd(); return; } }
+    if(!S.notimer){ const before = Math.ceil(W.left); W.left = Math.max(0, W.left - .4); const now = Math.ceil(W.left);
+      if(now <= 5 && now > 0) sfx(now !== before ? 'tickhi' : 'tick'); else if(now !== before) sfx('tick');
+      if(W.left <= 0){ clearInterval(pwTimer); onEnd(); return; } }
+    if(Math.random() < .5) sfx('try');
     updateAtk();
   }, 400);
 }
@@ -1977,7 +2025,7 @@ document.addEventListener('click', e => {
       if(P.spiritAsk){ leak('birthday', `告訴${S.spirit}`); leak('pet', `告訴${S.spirit}`); toast(`${S.spirit}：記住了！`); }
       else toast(`${S.spirit}：好，我不問了。`);
       P.step = 'photos'; render(); view.scrollTop = 0; break;
-    case 'pihot': { const ph = PHOTOS[P.photo]; P.found[ph.id].add(el.dataset.h); sfx('found'); render(); } break;
+    case 'pihot': { const ph = PHOTOS[P.photo]; P.found[ph.id].add(el.dataset.h); sfx('cover'); render(); } break;
     case 'pitap': toast('這裡看起來沒有個資'); break;
     case 'pimeta': { const ph = PHOTOS[P.photo]; P.removed[ph.id].add(el.dataset.m); render(); } break;
     case 'pispbtn': { const ph = PHOTOS[P.photo]; (P.spiritUsed ||= {})[ph.id] = true;
@@ -1992,7 +2040,7 @@ document.addEventListener('click', e => {
     case 'pwpick': pwPick(el.dataset.k); break;
     case 'pww3': pwW3(); break;
     case 'pwtfa':
-      if(!W.tfa){ W.tfa = true; sfx('lock'); render();
+      if(!W.tfa){ W.tfa = true; sfx('shield'); render();
         const d = document.createElement('div'); d.className = 'dlgbg';
         d.innerHTML = `<div class="dlg"><div class="pi">🔐</div><h3>雙重驗證已開啟</h3><p style="margin:0;color:var(--muted);line-height:1.6">以後在新的手機登入，除了密碼，還要輸入傳到媽媽手機的 6 位數驗證碼。<br><b style="color:var(--ink)">驗證碼只在自己和家人之間，任何外人來要都不給。</b></p><button class="btn primary" data-a="closedlg">知道了</button></div>`;
         layer.appendChild(d);
@@ -2084,10 +2132,14 @@ function aiHead(t){ return `<div class="bar"><button class="back" data-a="${S.ai
 function rAI(){
   const A = S.ai; if(!A) return '';
   if(A.step==='menu'){
-    const item = (k,t,d,done) => `<button class="row" data-a="aigo" data-k="${k}" style="grid-template-columns:42px 1fr auto"><span class="av" style="background:#7a5cff">${done?'✓':'?'}</span><span class="mid"><b>${t}</b><span>${d}</span></span><span class="meta">${done?'<span class="tag done">完成</span>':''}</span></button>`;
-    return `<div class="alb">${aiHead('🎓 小精靈教室')}<div class="inner"><p>${esc(S.spirit)}：「你知道我是怎麼學會東西的嗎？一起來看看！」</p></div>
-      <div class="list">${item('cap','一、我是真人嗎？','你常常點的那種驗證格子',A.capDone)}${item('doodle','二、畫畫猜猜看','你畫，真的 AI 來猜',A.doodleDone)}${item('rep','三、小精靈幫我寫作業','「我們的左營」小報告',A.repDone)}</div>
-      ${A.capDone&&A.doodleDone&&A.repDone?'<div class="inner"><button class="btn primary" data-a="aiexit">完成小精靈教室</button></div>':''}</div>`;
+    if(!A.intro && !A.introRun){ A.introRun = true; later(() => spiritDlg('你知道我是怎麼<b>學會東西</b>的嗎？<br>我們來上<b>三堂課</b>，看看 AI 到底是怎麼想的！', '<button class="btn primary" data-a="aiintro">開始上課！</button>', FACE.laugh), 350); }
+    const L = [['cap','我是真人嗎？','你常常點的那種驗證格子','🧩',A.capDone],['doodle','畫畫猜猜看','你來畫，真的 AI 來猜','🎨',A.doodleDone],['rep','小精靈幫我寫作業','「我們的左營」小報告','📝',A.repDone]];
+    const n = L.filter(x=>x[4]).length;
+    if(n === 3 && !A.cheered){ A.cheered = true; later(() => spiritDlg('三堂課都上完了！你現在比我還懂 AI 了 🎉', '<button class="btn primary" data-a="closelayer2">耶！</button>', FACE.laugh), 400); }
+    return `<div class="alb clsrm"><div class="bar"><button class="back" data-a="home" aria-label="返回">‹</button><h2>🎓 小精靈教室</h2><span class="clsp">${rig(0,'mini',true)}</span></div>
+      <div class="clshd"><b>今天的三堂課</b><span>${n}/3 完成</span></div>
+      <div class="lessons">${L.map((x,i)=>`<button class="lesson ${x[4]?'done':''}" data-a="aigo" data-k="${x[0]}"><span class="lsimg l${i+1}"><em>${x[3]}</em></span><span class="lstx"><small>第 ${i+1} 課</small><b>${x[1]}</b><span>${x[2]}</span></span>${x[4]?'<span class="stamp2">✓<br>完成</span>':'<span class="go2">開始 ›</span>'}</button>`).join('')}</div>
+      ${n===3?'<div class="inner"><button class="btn primary" data-a="aiexit">完成小精靈教室</button></div>':''}</div>`;
   }
   if(A.step==='cap') return rCap();
   if(A.step==='doodle') return rDoodle();
@@ -2573,6 +2625,7 @@ document.addEventListener('click', e => {
     case 'aigo': A.step = el.dataset.k; render(); view.scrollTop = 0;
       if(A.step==='doodle'){ if(A.doodle.state==='done') render(); else if(A.doodle.state==='after'){ render(); doodleSetup(); } else dBegin(); }
       break;
+    case 'aiintro': A.intro = true; flyHome(); break;
     case 'aiexit': S.free.ai = true; go('home'); toast('小精靈教室完成！'); freeCheck(); break;
     case 'capcell': { const i = +el.dataset.i, C = A.cap; if(C.picks.has(i)) C.picks.delete(i); else C.picks.add(i); render(); } break;
     case 'capok': A.cap.shown = true; sfx('pop'); render(); break;
@@ -2839,6 +2892,9 @@ function rotCheck(){
 ['resize','orientationchange','focusin','focusout'].forEach(ev => window.addEventListener(ev, () => setTimeout(rotCheck, 60)));
 try{ screen.orientation && screen.orientation.addEventListener('change', rotCheck); }catch(e){}
 rotCheck();
+/* 密碼工廠：手機打字時把倒數區縮成細條，輸入框自動捲到看得到的地方 */
+document.addEventListener('focusin', e => { if(e.target && e.target.id === 'pwin'){ phone.classList.add('kb'); setTimeout(() => { try{ e.target.scrollIntoView({block:'center'}); }catch(x){} }, 320); } });
+document.addEventListener('focusout', e => { if(e.target && e.target.id === 'pwin') setTimeout(() => { if(document.activeElement && document.activeElement.id === 'pwin') return; phone.classList.remove('kb'); }, 120); });
 const opPortrait = matchMedia('(orientation:portrait)');
 function opPlace(){ const below = $('#opbelow'), sc = document.querySelector('.op4'), st = $('#opstory'), go = $('#opgo');
   if(opPortrait.matches){ below.append(st, go); } else { sc.insertBefore(st, sc.querySelector('.op-hands')); sc.append(go); } }
