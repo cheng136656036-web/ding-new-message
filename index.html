@@ -448,6 +448,8 @@ input,select,textarea,.card input,.card select,.card.mys input,.card.mys select,
   .hold{height:100dvh;width:100%;max-width:none;aspect-ratio:auto}
   .hand{display:none}
   .hold{overflow:hidden}
+  #view{overscroll-behavior:contain}
+  html,body{overscroll-behavior:none}
   .phone{border-radius:0;padding:0;box-shadow:none;background:var(--screen)}
   .phone::after{display:none}
   .screen{border-radius:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);font-size:16px}
@@ -2227,6 +2229,10 @@ function doodleSetup(){
   cv.onpointerdown = e => { if(S.ai.doodle.state!=='play') return; dDrawing = true; cv.setPointerCapture(e.pointerId); dLast = pos(e); dPaths.push([dLast]); dCtx.beginPath(); dCtx.moveTo(...dLast); dCtx.lineTo(dLast[0]+.1,dLast[1]+.1); dCtx.stroke(); dDirty = true; };
   cv.onpointermove = e => { if(!dDrawing) return; const p = pos(e); dCtx.beginPath(); dCtx.moveTo(...dLast); dCtx.lineTo(...p); dCtx.stroke(); dLast = p; dPaths[dPaths.length-1].push(p); dDirty = true; };
   cv.onpointerup = cv.onpointercancel = () => { dDrawing = false; };
+  /* 手機：在畫板上滑動時不要捲動頁面（iOS 有時不理 touch-action，要直接擋掉） */
+  const stop = e => { if(S.ai && S.ai.doodle.state==='play'){ e.preventDefault(); } };
+  cv.addEventListener('touchstart', stop, {passive:false});
+  cv.addEventListener('touchmove', stop, {passive:false});
 }
 function dInput(){
   const pts = dPaths.flat(); if(!pts.length) return null;
