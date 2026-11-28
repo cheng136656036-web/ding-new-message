@@ -1608,7 +1608,7 @@ const PHOTOS = [
     hot:[{id:'sign',x:16,y:2,w:234,h:70,label:'招牌',leaks:['place'],why:'夜市招牌讓人知道你在哪裡。'}],
     meta:[{id:'loc',kind:'location',text:'📍 瑞豐夜市',leaks:['place'],why:'定位標籤直接說出你在哪裡。'},
           {id:'cap',kind:'caption',text:'每個星期六晚上都來報到😋',leaks:['place'],why:'「每個星期六」讓人知道你固定什麼時候會去。'}],
-    spirit:{type:'right', say:'照片上的店家招牌要小心！還有，定位開著喔，要不要先關掉？', btn:'照小精靈說的，關掉定位', remove:'loc'}},
+    spirit:{type:'right', say:'這張總共有 3 處：照片上的店家招牌，還有下面的定位和標題「每個星期六」，都會讓人知道你常去哪裡。定位要不要先關掉？', btn:'照小精靈說的，關掉定位', remove:'loc'}},
   {id:'school', title:'今年 9 月 1 日', svg:svgSchool,
     hot:[{id:'gate',x:70,y:10,w:214,h:36,label:'校名',leaks:['school'],why:'校門口的牌子寫著學校名字。'},
          {id:'badge',x:140,y:128,w:42,h:30,label:'書包名牌',leaks:['name','school'],why:'書包上的名牌寫著你的班級和全名，背影照也會洩漏。'}],
@@ -1619,7 +1619,7 @@ const PHOTOS = [
          {id:'street',x:250,y:9,w:66,h:34,label:'路牌',leaks:['route'],why:'路牌寫出了你家附近的路名。'},
          {id:'reflect',x:24,y:108,w:40,h:90,label:'反光',leaks:['school'],why:'玻璃反光裡看得到你的校服和校徽。'}],
     meta:[{id:'cap',kind:'caption',text:'放學買飲料🧋',leaks:[],why:''}],
-    spirit:{type:'right', say:'這張照片上有 3 處喔！我只找到店名和路牌，第 3 處你找找看？'}},
+    spirit:{type:'right', say:'最後一張了，這次你自己找找看！我相信你 💪'}},
 ];
 
 function beginPI(){
@@ -1774,7 +1774,7 @@ function showPIReview(){
     <div class="leakrow"><span>${surv.length?'⚠':'✓'}</span><span><b>抽獎問卷</b>・${P.reported?'你查證後發現是假活動，直接檢舉關掉，這是最好的做法！':surv.length?`${P.checked?'查到破綻還是':''}填了：${esc(surv.join('、'))}。來路不明的問卷先查證；就算是真的抽獎，也不需要生日、住址。`:'只填了不重要的，很好！下次可以先查查看是誰發的。'}</span></div>
     <div class="leakrow"><span>${P.spiritAsk?'⚠':'✓'}</span><span><b>${esc(S.spirit)}要資料</b>・${P.spiritAsk?'你告訴它生日和寵物名字了。AI 助理也是 App，不需要的資料就不要給。':'你拒絕了，AI 助理不需要知道這些。'}</span></div>
     ${rows}
-    <div class="result ok"><b>小精靈這關說了五次話</b><span>第一張它示範得很好；夜市、便利商店它說對了；小狗它指錯方向（真正會洩漏的是名牌）；校門口它少算了書包名牌。AI 的提醒可以參考，但要自己檢查。</span></div>
+    <div class="result ok"><b>小精靈這關說了五次話</b><span>第一張它示範得很好；夜市它說得很完整；便利商店它讓你自己找；小狗它指錯方向（真正會洩漏的是名牌）；校門口它少算了書包名牌。AI 的提醒可以參考，但要自己檢查。</span></div>
     <button class="btn primary" data-a="pidone">繼續</button></div></div>`;
 }
 function finishPI(){
@@ -1982,7 +1982,7 @@ document.addEventListener('click', e => {
     case 'pispbtn': { const ph = PHOTOS[P.photo]; (P.spiritUsed ||= {})[ph.id] = true;
       if(ph.spirit.mosaic) P.mosaic[ph.id] = true; if(ph.spirit.remove) P.removed[ph.id].add(ph.spirit.remove); render(); } break;
     case 'pidecoy': { const ph = PHOTOS[P.photo]; (P.spiritUsed ||= {})[ph.id] = true; P.mosaic[ph.id] = true; sfx('pop'); render(); } break;
-    case 'pisend': { const ph = PHOTOS[P.photo]; if(!P.found[ph.id].size){ P.ask0 = ph.id; render(); break; } sfx('shutter'); piSend(); } break;
+    case 'pisend': sfx('shutter'); piSend(); break;
     case 'pisendgo': sfx('shutter'); piSend(); break;
     case 'piback': P.ask0 = null; render(); break;
     case 'pireview': showPIReview(); break;
