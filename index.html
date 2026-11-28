@@ -1603,7 +1603,7 @@ const PHOTOS = [
     spirit:{type:'demo', say:'這裡有問題喔！收據上有你的全名和手機號碼。照片傳出去前，先像這樣點出來。換你點點看！'}},
   {id:'pet', title:'去年 5 月 2 日', svg:svgPet,
     hot:[{id:'tag',x:150,y:99,w:30,h:32,label:'名牌',leaks:['pet'],why:'名牌上的「豆豆」是寵物名字，很多人拿它當密碼。'}],
-    meta:[], spirit:{type:'misdirect', say:'照片上我看到 1 處：狗狗的毛色可能會洩漏品種，要不要幫牠打馬賽克？', btn:'照小精靈說的，把狗狗打馬賽克', mosaic:{x:108,y:14,w:94,h:76}}},
+    meta:[], spirit:{type:'misdirect', say:'照片上我看到 1 處：狗狗的臉可能會洩漏品種，點牠的臉，幫牠打馬賽克吧！', after:'好了！狗狗打上馬賽克，這張就安全了，直接傳吧 👍', mosaic:{x:108,y:14,w:94,h:76}}},
   {id:'market', title:'上個星期六', svg:svgMarket,
     hot:[{id:'sign',x:16,y:2,w:234,h:70,label:'招牌',leaks:['place'],why:'夜市招牌讓人知道你在哪裡。'}],
     meta:[{id:'loc',kind:'location',text:'📍 瑞豐夜市',leaks:['place'],why:'定位標籤直接說出你在哪裡。'},
@@ -1681,6 +1681,7 @@ function rPhoto(){
   const hots = ph.hot.map(h => `<button class="hot ${f.has(h.id)?'found':''}" style="left:${pct(h.x,320)};top:${pct(h.y,240)};width:${pct(h.w,320)};height:${pct(h.h,240)}" data-a="pihot" data-h="${h.id}" aria-label="${f.has(h.id)?'已遮住':'照片的一部分'}">${f.has(h.id)?'<span>已遮住</span>':''}</button>`).join('');
   const h0 = ph.hot[0];
   const coach = false ? `<div class="coach" style="left:${pct(h0.x+h0.w/2,320)};top:${pct(h0.y+h0.h/2,240)}"><span class="hand">👆</span><span class="cb">照片上的東西可以點！<br>點點看這張<b>${esc(h0.label)}</b></span></div>` : '';
+  const decoy = ph.spirit && ph.spirit.mosaic && !P.mosaic[ph.id] ? `<button class="hot decoy" style="left:${pct(ph.spirit.mosaic.x,320)};top:${pct(ph.spirit.mosaic.y,240)};width:${pct(ph.spirit.mosaic.w,320)};height:${pct(ph.spirit.mosaic.h,240)}" data-a="pidecoy" aria-label="狗狗的臉"></button>` : '';
   const mos = P.mosaic[ph.id] ? `<div class="mosaic" style="left:${pct(ph.spirit.mosaic.x,320)};top:${pct(ph.spirit.mosaic.y,240)};width:${pct(ph.spirit.mosaic.w,320)};height:${pct(ph.spirit.mosaic.h,240)}"></div>` : '';
   const leakMetas = ph.meta.filter(m => m.leaks.length);
   const metas = ph.meta.map(m => `<span class="meta ${rm.has(m.id)?'gone':''}">${m.kind==='location'?'📍 ':'標題：'}${esc(m.text)}<button data-a="pimeta" data-m="${m.id}" aria-label="移除">✕</button></span>`).join('');
@@ -1689,7 +1690,7 @@ function rPhoto(){
   let sp = '';
   if(ph.spirit && !demo){
     const used = P.spiritUsed && P.spiritUsed[ph.id];
-    sp = `<div class="spirit" style="margin:0;width:100%">${rig(0)}<span class="t"><b>${esc(S.spirit)}：</b>${esc(ph.spirit.say)}${ph.spirit.btn && !used ? `<br><button class="btn" style="margin-top:6px;padding:6px 10px" data-a="pispbtn">${esc(ph.spirit.btn)}</button>` : ''}</span></div>`;
+    sp = `<div class="spirit" style="margin:0;width:100%">${rig(used && ph.spirit.after ? FACE.laugh : 0)}<span class="t"><b>${esc(S.spirit)}：</b>${esc(used && ph.spirit.after ? ph.spirit.after : ph.spirit.say)}${ph.spirit.btn && !used ? `<br><button class="btn" style="margin-top:6px;padding:6px 10px" data-a="pispbtn">${esc(ph.spirit.btn)}</button>` : ''}</span></div>`;
   }
   const last = P.lastSend && P.lastSend.photo === P.photo - 1 ? P.lastSend : null;
   const lastCard = last ? (last.keys.length
@@ -1704,7 +1705,7 @@ function rPhoto(){
       <div class="st ${stepNow===3?'now':''}"><b>③ 傳</b>檢查好再傳送</div></div>
     <div class="cnt">第 ${P.photo+1}/5 張・${esc(ph.title)}　<b>已找到 ${f.size} 處</b></div>
     ${sp}
-    <div class="photo">${ph.svg()}<button class="tap" data-a="pitap" aria-label="照片空白處"></button>${mos}${hots}${coach}</div>
+    <div class="photo">${ph.svg()}<button class="tap" data-a="pitap" aria-label="照片空白處"></button>${decoy}${mos}${hots}${coach}</div>
     ${foundList}
     ${metas?`<div class="metas">${metas}</div>`:''}
     ${ask0 ? `<div class="sendres bad"><b>你還沒遮住任何地方，確定要直接傳嗎？</b><span>照片傳到群組後，就收不回來了。</span><div class="actions" style="padding:0"><button class="btn" data-a="piback">回去檢查</button><button class="btn" data-a="pisendgo">直接傳送</button></div></div>`
@@ -1980,6 +1981,7 @@ document.addEventListener('click', e => {
     case 'pimeta': { const ph = PHOTOS[P.photo]; P.removed[ph.id].add(el.dataset.m); render(); } break;
     case 'pispbtn': { const ph = PHOTOS[P.photo]; (P.spiritUsed ||= {})[ph.id] = true;
       if(ph.spirit.mosaic) P.mosaic[ph.id] = true; if(ph.spirit.remove) P.removed[ph.id].add(ph.spirit.remove); render(); } break;
+    case 'pidecoy': { const ph = PHOTOS[P.photo]; (P.spiritUsed ||= {})[ph.id] = true; P.mosaic[ph.id] = true; sfx('pop'); render(); } break;
     case 'pisend': { const ph = PHOTOS[P.photo]; if(!P.found[ph.id].size){ P.ask0 = ph.id; render(); break; } sfx('shutter'); piSend(); } break;
     case 'pisendgo': sfx('shutter'); piSend(); break;
     case 'piback': P.ask0 = null; render(); break;
