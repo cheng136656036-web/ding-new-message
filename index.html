@@ -232,6 +232,36 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .talkphone{display:grid;place-items:center;position:relative;min-height:200px}
 .orb.big{width:120px;height:120px}
 .talkphone .dots{position:absolute;inset:10% 20%}
+/* 結尾：愛心飛行、小精靈離場、黑影霧散 */
+.ht{display:inline-block}.ht.pop{animation:htpop .5s cubic-bezier(.2,.9,.3,1.6)}
+@keyframes htpop{0%{transform:scale(.4)}60%{transform:scale(1.7)}100%{transform:scale(1)}}
+.hfly{position:fixed;left:0;top:0;z-index:90;pointer-events:none;font-size:34px;color:#e0457b;line-height:1;text-shadow:0 0 12px rgba(255,120,170,.9),0 0 3px #fff;will-change:transform}
+.htrail{position:fixed;z-index:89;pointer-events:none;color:#ffb3cf;font-size:13px;animation:htrail .7s ease-out forwards}
+@keyframes htrail{to{opacity:0;transform:translateY(8px) scale(.3)}}
+.hhalo{position:fixed;z-index:88;pointer-events:none;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:radial-gradient(circle,rgba(255,170,205,.85),rgba(255,170,205,0) 70%);animation:hhalo .6s ease-out forwards}
+@keyframes hhalo{from{transform:scale(.2);opacity:1}to{transform:scale(1.4);opacity:0}}
+.spwrap.wave .wl,.spwrap.wave .wr{animation-duration:.12s}
+.spwrap.wave .spx{animation:wavetilt .5s ease-in-out 3}
+@keyframes wavetilt{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.spwrap.leave{animation:spleave 1.5s cubic-bezier(.5,0,.6,1) forwards}
+@keyframes spleave{0%{transform:none;opacity:1;filter:brightness(1)}40%{filter:brightness(1.8)}100%{transform:translateY(-170px) scale(.15);opacity:0;filter:brightness(2.5)}}
+.tspark{position:absolute;pointer-events:none;color:#fff6c4;font-size:16px;text-shadow:0 0 8px #b9a6ff,0 0 3px #fff;animation:tspark 1.6s ease-out forwards}
+@keyframes tspark{0%{opacity:0;transform:translate(0,0) scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1)}}
+@property --m{syntax:'<percentage>';inherits:false;initial-value:-30%}
+.talkphone.shst{place-items:center end;min-height:300px;margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)))}
+.tsh{position:relative;width:min(190px,48vw);aspect-ratio:360/666}
+.tsh img{width:100%;height:100%;display:block;position:relative;z-index:2}
+.tsh.mist img{animation:tshfade 3.4s ease-in forwards;-webkit-mask-image:linear-gradient(to top,transparent var(--m),#000 calc(var(--m) + 35%));mask-image:linear-gradient(to top,transparent var(--m),#000 calc(var(--m) + 35%))}
+.tsh.gone img{opacity:0}
+@keyframes tshfade{0%{--m:-35%;filter:blur(0);transform:none}25%{filter:blur(1px)}100%{--m:100%;filter:blur(10px);transform:translateY(-14px) scale(1.06);opacity:0}}
+.tsh .glow{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;z-index:1;opacity:0;background:radial-gradient(circle,rgba(255,248,214,.95),rgba(255,224,150,.45) 40%,rgba(255,224,150,0) 70%)}
+.tsh.mist .glow{animation:tglow 3.6s ease-out forwards}
+@keyframes tglow{0%{opacity:0;transform:scale(1)}50%{opacity:1;transform:scale(30)}100%{opacity:0;transform:scale(40)}}
+.tfog{position:absolute;z-index:3;pointer-events:none;border-radius:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);opacity:0;background:radial-gradient(circle,rgba(34,28,46,.85),rgba(34,28,46,.45) 40%,rgba(34,28,46,0) 70%);filter:blur(4px);animation:tfog 2.6s ease-out forwards}
+@keyframes tfog{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(2.6)}}
+.tclear{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:4;font-size:1.5em;font-weight:900;color:#fff;white-space:nowrap;background:rgba(40,28,70,.55);padding:8px 22px;border-radius:999px;box-shadow:0 0 30px rgba(255,210,120,.6);text-shadow:0 0 14px rgba(255,200,90,.95);animation:tclear 1.2s ease-out}
+@keyframes tclear{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.tfog,.tspark,.htrail{display:none}}
 .talkphone .dots i{position:absolute;width:10px;height:10px;border-radius:50%;background:#16141b;animation:scatter 2.4s ease-out forwards}
 @keyframes scatter{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx,30px),-60px);opacity:.15}}
 @media (prefers-reduced-motion:reduce){.talkphone .dots i{animation:none;opacity:.3}}
@@ -1023,7 +1053,7 @@ const SFX = (() => {
     ring:    () => { for(let k=0;k<2;k++){ tone(440, .38, {vol:.05, at:k*.5}); tone(480, .38, {vol:.05, at:k*.5}); } },
   };
   /* 真實音效檔（casper.tw 音效庫），還沒載入或載入失敗時用上面的合成音代替 */
-  const FILES = ['shield','cover','tap','key','type','shutter','pop','lock','bad','down','ding','alarm','good','heart','sparkle','swish','whoosh','title','dark','found','buzz','ring'];
+  const FILES = ['shield','cover','tap','key','type','shutter','pop','lock','bad','down','ding','alarm','good','heart','sparkle','swish','whoosh','title','dark','found','buzz','ring','bloom','lightfall'];
   const buf = {}; let loading = false;
   function load(){
     if(loading) return; loading = true;
@@ -2495,7 +2525,8 @@ function parentSVG(who, mood){
 }
 function rTalk(){
   const T = S.talk, box = $('#talk');
-  const hearts = Array.from({length:10},(_,i)=>`<span class="ht ${i<T.hearts?'on':''}">♥</span>`).join('');
+  const hv = talkShown ?? T.hearts;
+  const hearts = Array.from({length:10},(_,i)=>`<span class="ht ${i<hv?'on':''}">♥</span>`).join('');
   const name = T.speaker==='dad' ? '爸爸' : T.speaker==='mom' ? '媽媽' : T.speaker==='spirit' ? S.spirit : '';
   let actions = '';
   if(T.phase==='intro') actions = `<button class="vbtn" data-a="tnext">「請給我一次機會，我今天學到很多！」</button>`;
@@ -2504,11 +2535,12 @@ function rTalk(){
   else if(T.phase==='ending') actions = `<button class="vbtn next" data-a="treset">繼續 ▶</button>`;
   else if(T.phase==='reset') actions = `<button class="vbtn" data-a="treset2">一起重置手機</button>`;
   else if(T.phase==='bye') actions = `<button class="vbtn next" data-a="tshadow">繼續 ▶</button>`;
-  else if(T.phase==='shadow') actions = `<button class="vbtn next" data-a="tfinal">看今天的紀錄</button>`;
+  else if(T.phase==='shadow') actions = T.shDone ? `<button class="vbtn next" data-a="tfinal">看今天的紀錄</button>` : '';
   const qn = T.phase==='q'||T.phase==='f'||T.phase==='react' ? `<span class="qn">第 ${Math.min(T.i+1,5)}/5 題</span>` : '';
-  const scene = T.phase==='bye'||T.phase==='shadow' ? `<div class="talkphone">${T.phase==='bye'?rig(FACE.laugh,'big talk'):'<div class="dots">'+Array.from({length:40},()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*1.2).toFixed(2)}s"></i>`).join('')+'</div>'}</div>`
+  const scene = T.phase==='bye' ? `<div class="talkphone" id="tstage"><div class="spwrap" id="tsp">${rig(FACE.laugh,'big talk')}</div></div>`
+    : T.phase==='shadow' ? `<div class="talkphone shst" id="tstage"><div class="tsh ${T.shDone?'gone':''}" id="tsh"><span class="glow"></span><img src="intro/shadow-open.webp" alt="黑影"></div>${T.shDone?'<div class="tclear">✨ 黑影消失了</div>':''}</div>`
     : `<div class="parents"><div class="pfig ${T.speaker==='dad'?'speak':''}">${parentSVG('dad', T.mood.dad)}<span>爸爸</span></div><div class="pfig ${T.speaker==='mom'?'speak':''}">${parentSVG('mom', T.mood.mom)}<span>媽媽</span></div></div>`;
-  box.innerHTML = `<div class="vn"><div class="vntop"><span class="hearts" aria-label="放心愛心 ${T.hearts}/10">${hearts}</span><span>放心 ${T.hearts}/10</span>${qn}</div>
+  box.innerHTML = `<div class="vn"><div class="vntop"><span class="hearts" aria-label="放心愛心 ${T.hearts}/10">${hearts}</span><span>放心 ${hv}/10</span>${qn}</div>
     ${scene}
     <div class="vnbox"><div class="vnname">${esc(name)}</div><div class="vnline">${esc(T.line)}</div><div class="vnacts">${actions}</div></div></div>`;
 }
@@ -2518,21 +2550,90 @@ function talkAsk(){
   const tr = Q.trap(); T.line = (tr ? tr + '\n' : '') + Q.q;
   T.opts = [...Q.a].sort(()=>Math.random()-.5); T.phase = 'q'; T.first = null; rTalk();
 }
+let talkShown = null, talkBusy = false;
+function heartFly(src, idx, delay){
+  return new Promise(res => setTimeout(() => {
+    const tgt = document.querySelectorAll('#talk .ht')[idx];
+    if(!src || !src.isConnected || !tgt){ res(); return; }
+    const f = src.getBoundingClientRect(), t = tgt.getBoundingClientRect();
+    const x0 = f.left + f.width*0.62, y0 = f.top + f.height*0.22, x1 = t.left + t.width/2, y1 = t.top + t.height/2;
+    sfx('ding');
+    const h = document.createElement('div'); h.className = 'hfly'; h.textContent = '♥'; document.body.appendChild(h);
+    const cx = (x0+x1)/2 + (x0 < x1 ? -60 : 60), cy = Math.min(y0,y1) - 70;
+    const P = s => { const u = 1-s; return [u*u*x0 + 2*u*s*cx + s*s*x1 - 17, u*u*y0 + 2*u*s*cy + s*s*y1 - 17]; };
+    const fr = []; for(let i=0;i<=20;i++){ const s=i/20, [x,y]=P(s); fr.push({transform:`translate(${x}px,${y}px) scale(${i===0?0.2:1.25-0.65*s})`, offset: i===0?0:0.22+0.78*s}); }
+    fr.splice(1,0,{transform:`translate(${x0-17}px,${y0-17}px) scale(1.5)`, offset:.16});
+    let anim; try{ anim = h.animate(fr, {duration:1150, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards'}); }catch(e){ h.remove(); res(); return; }
+    const tr = setInterval(() => { const r = h.getBoundingClientRect(); const s = document.createElement('div'); s.className='htrail'; s.textContent='✦'; s.style.left=(r.left+r.width/2-6)+'px'; s.style.top=(r.top+r.height/2-6)+'px'; document.body.appendChild(s); setTimeout(()=>s.remove(),700); }, 55);
+    anim.onfinish = () => {
+      clearInterval(tr); h.remove();
+      talkShown = Math.max(talkShown ?? 0, idx+1);
+      const el = document.querySelectorAll('#talk .ht')[idx];
+      if(el){ el.classList.add('on','pop'); const lab = $('#talk .vntop > span:nth-child(2)'); if(lab) lab.textContent = `放心 ${talkShown}/10`; }
+      const g = document.createElement('div'); g.className='hhalo'; g.style.left=x1+'px'; g.style.top=y1+'px'; document.body.appendChild(g); setTimeout(()=>g.remove(),600);
+      sfx('heart'); res();
+    };
+  }, delay));
+}
+function talkHearts(who, from, n){
+  talkShown = from; rTalk();
+  const src = document.querySelector(`#talk .pfig.speak .pimg`);
+  Promise.all(Array.from({length:n},(_,i)=>heartFly(src, from+i, 300 + i*450))).then(() => { talkShown = null; });
+}
 function talkAnswer(j){
-  const T = S.talk, Q = TALK[T.i], o = T.opts[j], who = Q.who;
+  const T = S.talk, Q = TALK[T.i], o = T.opts[j], who = Q.who, before = T.hearts;
   if(T.phase==='q'){
     T.first = o.v;
-    sfx(o.v==='good' ? 'heart' : 'down');
+    if(o.v!=='good') sfx('down');
     if(o.v==='good'){ T.hearts += 2; T.mood[who] = 'happy'; T.mood[who==='dad'?'mom':'dad'] = 'happy'; T.line = '叮咚！說得很具體，我放心多了。'; T.phase = 'react'; T.log.push({k:Q.key, r:2}); }
     else { T.mood[who] = o.v==='bad' ? 'shocked' : 'puzzled'; T.line = o.v==='bad' ? '欸欸欸⋯⋯這樣很危險耶！你再想想看，應該怎麼做？' : '嗯～？具體一點？你會做什麼？';
       T.opts = [...Q.f].sort(()=>Math.random()-.5); T.phase = 'f'; }
   } else {
-    sfx(o.v==='good' ? 'heart' : 'down');
+    if(o.v!=='good') sfx('down');
     if(o.v==='good'){ T.hearts += 1; T.mood[who] = 'relieved'; T.line = '呼～這樣就對了。'; T.log.push({k:Q.key, r:1}); }
     else { T.mood[who] = 'surrender'; T.line = '唉⋯⋯我投降了，這部分我們之後要再練習。'; T.log.push({k:Q.key, r:0}); }
     T.phase = 'react';
   }
-  rTalk();
+  if(T.hearts > before) talkHearts(who, before, T.hearts - before); else rTalk();
+}
+function talkBye(){
+  if(talkBusy) return; const sp = $('#tsp'), st = $('#tstage');
+  const toShadow = () => { talkBusy = false; const T = S.talk; T.speaker = ''; T.line = '手機重置的時候，一直躲在旁邊的黑影⋯⋯'; T.phase = 'shadow'; T.shDone = false; rTalk(); talkShadow(); };
+  if(!sp || !st){ toShadow(); return; }
+  talkBusy = true; $('#talk .vnline').textContent = ''; $('#talk .vnacts').innerHTML = ''; $('#talk .vnname').textContent = '';
+  sp.classList.add('wave'); sfx('pop');
+  setTimeout(() => {
+    sp.classList.remove('wave'); sp.classList.add('leave'); sfx('lightfall');
+    const r = st.getBoundingClientRect();
+    for(let i=0;i<26;i++) setTimeout(() => {
+      const s = document.createElement('span'); s.className='tspark'; s.textContent = Math.random()<.5?'✦':'✧';
+      s.style.left = (r.width/2 + (Math.random()-.5)*90)+'px'; s.style.top = (r.height/2 - i*5 + (Math.random()-.5)*40)+'px';
+      s.style.setProperty('--dx', ((Math.random()-.5)*160)+'px'); s.style.setProperty('--dy', (-60-Math.random()*120)+'px');
+      s.style.fontSize = (10+Math.random()*14)+'px'; st.appendChild(s); setTimeout(()=>s.remove(),1700);
+    }, i*45);
+    setTimeout(toShadow, 2300);
+  }, 1500);
+}
+function talkShadow(){
+  const T = S.talk;
+  setTimeout(() => {
+    const sh = $('#tsh'); if(!sh || S.talk.phase!=='shadow') return;
+    sh.classList.add('mist'); sfx('bloom');
+    const W = sh.clientWidth, H = sh.clientHeight;
+    for(let i=0;i<34;i++){ const yf = 1 - i/34; setTimeout(() => {
+      if(!sh.isConnected) return; const f = document.createElement('i'); f.className='tfog';
+      const s = 60 + Math.random()*70; f.style.setProperty('--s', s+'px');
+      f.style.left = (W*(.3 + Math.random()*.7))+'px'; f.style.top = (H*(yf*.92 + .04))+'px';
+      f.style.setProperty('--dx', (-30-Math.random()*120)+'px'); f.style.setProperty('--dy', (-50-Math.random()*90)+'px');
+      sh.appendChild(f); setTimeout(()=>f.remove(), 2700); }, i*80); }
+    setTimeout(() => {
+      if(S.talk.phase!=='shadow') return;
+      T.shDone = true; T.line = '黑影像霧一樣散掉了⋯⋯原來，黑影不是一個人，而是很多想利用你資料的人。只要你養成好習慣，他們就拿你沒辦法。';
+      rTalk(); const st = $('#tstage');
+      if(st){ const r = st.getBoundingClientRect(); for(let i=0;i<18;i++){ const s=document.createElement('span'); s.className='tspark'; s.textContent='✦'; s.style.left=(r.width/2+(Math.random()-.5)*120)+'px'; s.style.top=(r.height/2+(Math.random()-.5)*120)+'px'; s.style.setProperty('--dx',((Math.random()-.5)*120)+'px'); s.style.setProperty('--dy',(-40-Math.random()*80)+'px'); st.appendChild(s); setTimeout(()=>s.remove(),1700); } }
+      saveNow && saveNow();
+    }, 3500);
+  }, 900);
 }
 function talkNext(){
   const T = S.talk;
@@ -2675,7 +2776,7 @@ document.addEventListener('click', e => {
     case 'tans': talkAnswer(+el.dataset.j); break;
     case 'treset': { const T = S.talk; T.speaker = 'dad'; T.mood = {dad:'normal', mom:'happy'}; T.line = (S.auto&&S.auto.mode==='glitch' ? '對了，你說早上手機會自己亂點？' : S.auto&&S.auto.mode==='spirit' ? `對了，早上${S.spirit}幫你「自動處理」，結果出事了對吧？` : '對了，') + '這支舊手機我給你之前沒有清乾淨，裡面還留著我的舊資料和那個 AI 助理' + (S.auto&&S.auto.mode==='glitch' ? '，可能也中毒了' : '') + '。淘汰手機前要先重置，我們一起把它重置吧。'; T.phase = 'reset'; rTalk(); } break;
     case 'treset2': { const T = S.talk, n = spiritCaught(); T.speaker = 'spirit'; T.line = `重置前，我想說一句話：今天你抓到我說錯 ${n} 次。以後遇到別的 AI，也要這樣檢查喔。再見！`; T.phase = 'bye'; rTalk(); } break;
-    case 'tshadow': { const T = S.talk; T.speaker = ''; T.line = '手機重置的時候，黑影也散成了很多小黑點⋯⋯原來，黑影不是一個人，而是很多想利用你資料的人。只要你養成好習慣，他們就拿你沒辦法。'; T.phase = 'shadow'; shade(); rTalk(); } break;
+    case 'tshadow': talkBye(); break;
     case 'tfinal': S.stage = 'end'; showFinal(); break;
   }
 });
@@ -2729,7 +2830,7 @@ function resume(){
   $('#clock').textContent = hhmm();
   const st = S.stage;
   if(st==='end' && S.talk){ go('home'); showFinal(); return; }
-  if(st==='talk' && S.talk){ go('home'); $('#talk').hidden = false; rTalk(); return; }
+  if(st==='talk' && S.talk){ go('home'); $('#talk').hidden = false; rTalk(); if(S.talk.phase==='shadow' && !S.talk.shDone) talkShadow(); return; }
   if(st==='scam'){
     // 還沒發生的後果、爸媽的回覆、新訊息：重新排進來
     const q = S.pendQ || []; S.pendQ = []; S.pending = 0;
