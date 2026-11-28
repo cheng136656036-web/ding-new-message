@@ -411,7 +411,8 @@ input,select,textarea,.card input,.card select,.card.mys input,.card.mys select,
 #rotate{display:none}
 .op-below{display:none}
 /* ---- 手機直拿：全螢幕，真的手機就是爸爸的舊手機 ---- */
-@media (max-width:600px) and (orientation:portrait){
+/* 手機（直拿）：用寬度判斷，不用方向——打字時鍵盤彈出會讓畫面變矮，不能因此誤判成橫放 */
+@media (max-width:600px){
   body{background:var(--screen)}
   .room{display:none}
   .stage{height:100dvh;display:block}
@@ -434,12 +435,12 @@ input,select,textarea,.card input,.card select,.card.mys input,.card.mys select,
   .vnbox{font-size:17px}
 }
 /* ---- 手機橫拿：請轉回直的 ---- */
-@media (orientation:landscape) and (max-height:500px){
-  #rotate{display:grid;position:fixed;inset:0;z-index:70;place-content:center;justify-items:center;gap:8px;background:#141a2c;color:#fff;text-align:center;font-family:"Noto Sans TC",sans-serif;padding:20px}
-  #rotate .ph{font-size:54px;animation:rot 1.6s ease-in-out infinite}
-  #rotate b{font-size:22px}#rotate small{font-size:15px;color:#b9c2d6}
-  @keyframes rot{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
-}
+/* 手機橫拿：用真正的螢幕方向判斷（JS 加上 body.rot），打字時不顯示 */
+body.rot #rotate{display:grid;position:fixed;inset:0;z-index:70;place-content:center;justify-items:center;gap:8px;background:#141a2c;color:#fff;text-align:center;font-family:"Noto Sans TC",sans-serif;padding:20px}
+#rotate .ph{font-size:54px;animation:rot 1.6s ease-in-out infinite}
+#rotate b{font-size:22px}#rotate small{font-size:15px;color:#b9c2d6}
+@keyframes rot{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
+
 /* ---- 直向畫面的片頭：字幕放到圖片下面 ---- */
 @media (orientation:portrait){
   .op{display:flex;flex-direction:column;justify-content:center;align-items:stretch}
@@ -2827,6 +2828,17 @@ $('#btn-more').onclick = e => { e.stopPropagation(); const t = $('#tools'), o = 
 document.addEventListener('click', e => { if(!e.target.closest('#tools') && $('#tools').classList.contains('open')) $('#btn-more').click(); });
 ['#btn-mute','#btn-big','#btn-restart'].forEach(q => $(q).addEventListener('click', () => { if($('#tools').classList.contains('open')) setTimeout(() => $('#btn-more').click(), 150); }));
 /* 直向時把片頭字幕和按鈕移到圖片下面 */
+/* 只有「真的把手機橫放」才請學生轉直；鍵盤彈出、正在打字時一律不擋 */
+function rotCheck(){
+  let land = false;
+  try{ land = screen.orientation && screen.orientation.type ? screen.orientation.type.indexOf('landscape') === 0 : Math.abs(window.orientation || 0) === 90; }catch(e){}
+  const phone = Math.min(screen.width || 9999, screen.height || 9999) < 500;
+  const ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+  document.body.classList.toggle('rot', land && window.innerWidth > window.innerHeight && phone && !typing);
+}
+['resize','orientationchange','focusin','focusout'].forEach(ev => window.addEventListener(ev, () => setTimeout(rotCheck, 60)));
+try{ screen.orientation && screen.orientation.addEventListener('change', rotCheck); }catch(e){}
+rotCheck();
 const opPortrait = matchMedia('(orientation:portrait)');
 function opPlace(){ const below = $('#opbelow'), sc = document.querySelector('.op4'), st = $('#opstory'), go = $('#opgo');
   if(opPortrait.matches){ below.append(st, go); } else { sc.insertBefore(st, sc.querySelector('.op-hands')); sc.append(go); } }
