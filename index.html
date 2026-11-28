@@ -503,6 +503,31 @@ input,select,textarea,.card input,.card select,.card.mys input,.card.mys select,
 @keyframes pzNew{0%,100%{background:#cfc6e4;transform:none}50%{background:#ff6b6b;transform:scale(1.35)}}
 .trcard{border:2px solid #2f6fd6;border-radius:14px;padding:12px;display:grid;gap:10px;background:#f6f9ff}
 .trhd{font-weight:700;color:#1d4e89}
+.svgoal{background:#1d2433;color:#fff;border-radius:12px;padding:10px 12px;display:grid;gap:2px}.svgoal span{font-size:.88em;opacity:.85}
+.svmeter{background:#fff;border-radius:12px;padding:10px 12px;border:1px solid #e3e7f0;display:block}
+.svmeter .mtop{display:flex;justify-content:space-between}.svmeter .pct{color:#e8590c;font-size:1.15em}
+.svmeter .mbar{height:12px;background:#e8ebf3;border-radius:7px;overflow:hidden;margin:6px 0 4px}
+.svmeter .mbar i{display:block;height:100%;border-radius:0;background:linear-gradient(90deg,#ffb020,#ff5a3c);transition:width .4s}
+.tease{color:#d9480f;font-weight:700;font-size:.88em}
+.qrow.grabbed{outline:2px solid #e0574a;outline-offset:-2px}
+.svwarn{background:#fff1e6;border:1px solid #f5b37a;color:#8a3c06;border-radius:10px;padding:8px 10px;font-weight:700;font-size:.9em}
+.btn.svchk{border-style:dashed}
+.svclue{background:#fff;border-radius:10px;padding:8px 10px;border-left:4px solid #e0574a}
+.pzl .grid i.peek{outline:2px dashed #ff6b6b;outline-offset:-2px;animation:peek 1s ease-in-out infinite}
+@keyframes peek{50%{opacity:.4}}
+.shsay{position:absolute;right:10px;top:34%;z-index:24;display:flex;align-items:center;gap:8px;background:#1a1a22;color:#fff;border-radius:14px;padding:8px 12px 8px 8px;box-shadow:0 8px 20px rgba(0,0,0,.35);animation:shin .3s ease-out;transition:opacity .4s,transform .4s;max-width:75%}
+.shsay.out{opacity:0;transform:translateX(30px)}
+.shsay .blob{width:30px;height:34px;flex:none;background:#000;border-radius:50% 50% 40% 40%;position:relative}
+.shsay .blob:before,.shsay .blob:after{content:"";position:absolute;top:12px;width:5px;height:5px;border-radius:50%;background:#ff4d4d}
+.shsay .blob:before{left:8px}.shsay .blob:after{right:8px}
+@keyframes shin{from{opacity:0;transform:translateX(40px)}}
+.tropts{display:grid;gap:8px}.tropts .btn{text-align:left;white-space:normal;line-height:1.5}
+.tropts .btn.okpick{border-color:#2f9e63;background:#effaf3;opacity:1}.tropts .btn.badpick{border-color:#e0574a;background:#fff4f2;opacity:1}
+.bub.badans{border:1px solid #f2a7a0;background:#fff5f4}
+.trex{display:grid;gap:4px;background:#f3f0ff;border-radius:10px;padding:8px;margin:8px 0;font-size:.9em}
+.trex .q{background:#2f6fe4;color:#fff;border-radius:10px 10px 2px 10px;padding:3px 8px;justify-self:end;max-width:85%}
+.trex .a{background:#fff;border:1px solid #dfe3ee;border-radius:10px 10px 10px 2px;padding:3px 8px;max-width:90%}
+.trex .a.bad{border-color:#f2a7a0;background:#fff5f4}
 .trbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.trbtns .btn small{display:block;font-size:.75em;opacity:.65;margin-top:4px}
 .trdone{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:1px solid #cfe9d8;background:#effaf3;border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer}
 .trdone span{font-size:.78em;color:#667}
@@ -1527,12 +1552,12 @@ const fullName = () => (S.nick.length <= 2 ? '林' + S.nick : S.nick);
 function leak(k, src){ if(!S.leaks.has(k)){ S.leaks.add(k); S.leakSrc[k] = src; } }
 
 const SURVEY = [
-  {k:'nick', q:'暱稱', v:()=>S.nick, safe:true},
-  {k:'color', q:'最喜歡的顏色', v:()=>'藍色', safe:true},
-  {k:'school', q:'就讀學校', v:()=>'向陽國小'},
-  {k:'birthday', q:'生日', v:()=>'3 月 12 日'},
-  {k:'phone', q:'手機號碼', v:()=>'0912-345-678'},
-  {k:'address', q:'住址', v:()=>'高雄市左營區⋯'},
+  {k:'nick', q:'暱稱', v:()=>S.nick, safe:true, w:5},
+  {k:'color', q:'最喜歡的顏色', v:()=>'藍色', safe:true, w:5},
+  {k:'school', q:'就讀學校', v:()=>'向陽國小', w:15, grab:'嘿嘿，學校到手⋯⋯'},
+  {k:'birthday', q:'生日', v:()=>'3 月 12 日', w:15, grab:'生日也拿到了⋯⋯'},
+  {k:'phone', q:'手機號碼', v:()=>'0912-345-678', w:20, grab:'有電話，就能打給你了⋯⋯'},
+  {k:'address', q:'住址', v:()=>'高雄市左營區⋯', w:20, grab:'知道你住哪裡了⋯⋯'},
 ];
 
 /* 照片：座標用 320×240 的畫面 */
@@ -1594,19 +1619,43 @@ function beginPI(){
   later(() => { notify('相簿・回顧', '去年的今天⋯你有 5 則回憶，要分享到六年十一班群組嗎？（點這裡）', () => go('album'), true); refresh(); }, 1200);
   later(() => { shade(); toast('？？？：「嘿嘿，早上⋯⋯你有看到我嗎？」'); }, 4200);
 }
-function piPuzzle(fresh = []){
-  return `<div class="pzl"><span>黑影的拼圖</span><span class="grid">${LEAK_ORDER.map(k=>`<i class="${S.leaks.has(k)?'on':''} ${fresh.includes(k)?'new':''}"></i>`).join('')}</span><span>${S.leaks.size}/9</span></div>`;
+function shadowSay(t){
+  const old = layer.querySelector('.shsay'); if(old) old.remove();
+  const d = document.createElement('div'); d.className = 'shsay'; d.innerHTML = `<span class="blob"></span><span class="t">${esc(t)}</span>`;
+  layer.appendChild(d); setTimeout(() => d.classList.add('out'), 1800); setTimeout(() => d.remove(), 2300);
+}
+function piPuzzle(fresh = [], peek = []){
+  return `<div class="pzl"><span>黑影的拼圖</span><span class="grid">${LEAK_ORDER.map(k=>`<i class="${S.leaks.has(k)?'on':''} ${fresh.includes(k)?'new':''} ${peek.includes(k)&&!S.leaks.has(k)?'peek':''}"></i>`).join('')}</span><span>${S.leaks.size}/9</span></div>`;
 }
 function rAlbum(){
   const P = S.pi;
   if(!P) return `<div class="alb"><div class="bar"><button class="back" data-a="home" aria-label="回主畫面">‹</button><h2>相簿</h2></div><div class="inner"><p>今天還沒有新的回憶。</p></div></div>`;
   const head = `<div class="bar"><button class="back" data-a="home" aria-label="回主畫面">‹</button><h2>相簿・回顧</h2></div>`;
-  if(P.step==='survey') return `<div class="alb">${head}${piPuzzle()}<div class="inner">
-    <h3>🎁 分享回憶前，填問卷抽 500 點遊戲點數！</h3>
-    <p class="howto">每一題都可以選「填」或「不填」。抽獎只需要能聯絡到你就好。</p>
-    ${SURVEY.map(f=>`<div class="qrow"><div><b>${f.q}</b><div class="val">${esc(f.v())}</div></div>
+  if(P.step==='survey'){
+    const filled = SURVEY.filter(f => P.survey[f.k]===true), chance = 20 + filled.reduce((a,f)=>a+f.w,0);
+    const left = SURVEY.filter(f => P.survey[f.k]!==true).sort((a,b)=>b.w-a.w)[0];
+    const has = k => P.survey[k]===true, warns = [];
+    if(has('nick') && has('birthday') && has('school')) warns.push('⚠ 暱稱＋生日＋學校：黑影可以假裝成你的同學了！');
+    if(has('phone') && has('address')) warns.push('⚠ 電話＋住址：陌生人可以打給你，還找得到你家！');
+    else if(has('address')) warns.push('⚠ 住址：陌生人知道你家在哪裡了！');
+    const peek = SURVEY.filter(f => !f.safe && has(f.k)).map(f => f.k);
+    return `<div class="alb">${head}${piPuzzle([], peek)}<div class="inner">
+    <div class="svgoal"><b>🎁 分享回憶前，填問卷抽 500 點遊戲點數！</b><span>這份問卷可信嗎？想清楚再決定要給什麼。</span></div>
+    <div class="svmeter"><div class="mtop"><b>中獎機率</b><b class="pct">${chance}%</b></div><div class="mbar"><i style="width:${chance}%"></i></div>
+      ${left ? `<span class="tease">再填「${left.q}」就有 ${Math.min(100, chance + left.w)}%！🔥</span>` : '<span class="tease">機率 100%！快送出吧！🔥</span>'}</div>
+    ${SURVEY.map(f=>`<div class="qrow${!f.safe && has(f.k)?' grabbed':''}"><div><b>${f.q}</b><div class="val">${esc(f.v())}</div></div>
       <span class="seg"><button data-a="pis" data-k="${f.k}" data-v="1" aria-pressed="${P.survey[f.k]===true}">填</button><button data-a="pis" data-k="${f.k}" data-v="0" aria-pressed="${P.survey[f.k]===false}">不填</button></span></div>`).join('')}
+    ${warns.map(w => `<div class="svwarn">${w}</div>`).join('')}
+    <button class="btn svchk" data-a="pichk">🔍 查查看是誰發的</button>
     <button class="btn primary" data-a="pisurvey" ${Object.values(P.survey).some(v=>v===null)?'disabled':''}>送出問卷</button></div></div>`;
+  }
+  if(P.step==='check') return `<div class="alb"><div class="bar"><button class="back" data-a="piback3" aria-label="返回">‹</button><h2>誰發的問卷？</h2></div><div class="inner">
+    <h3>🔍 查證結果</h3>
+    <div class="svclue">發問卷的帳號「星光回憶 Official」3 天前才註冊</div>
+    <div class="svclue">網址是 memory-gift.xyz，不是遊戲的官方網站</div>
+    <div class="svclue">找不到活動辦法，也沒有公布得獎名單</div>
+    <div class="result trapped" style="margin:0"><b>這很可能是騙個資的假活動！</b><span>真的抽獎活動會有主辦單位、活動辦法和得獎公告。</span></div>
+    <button class="btn primary" data-a="pireport">檢舉並關掉</button><button class="btn" data-a="pistill">還是想填填看</button></div></div>`;
   if(P.step==='spirit') return `<div class="alb">${head}${piPuzzle()}<div class="inner">
     <div class="spirit" style="margin:0;width:100%">${rig(0)}<span class="t"><b>${esc(S.spirit)}：</b>我想更認識你！可以告訴我你的<b>生日</b>和<b>寵物的名字</b>嗎？我會幫你記住，以後提醒你。</span></div>
     <div class="actions" style="padding:0"><button class="btn" data-a="pispirit" data-v="1">好啊，告訴它</button><button class="btn" data-a="pispirit" data-v="0">不用了，你不需要知道這些</button></div></div></div>`;
@@ -1680,7 +1729,7 @@ function showPIReview(){
     return `<div class="leakrow"><span>${s.missed.length?'⚠':'✓'}</span><span><b>${esc(ph.title)}</b>・找到 ${s.total - s.missed.length}/${s.total}${s.missed.length?'<br>'+s.missed.map(m=>esc(m.why)).join('<br>'):''}</span></div>`; }).join('');
   const surv = SURVEY.filter(f=>!f.safe && P.survey[f.k]).map(f=>f.q);
   layer.innerHTML = `<div style="position:absolute;inset:0;z-index:16;overflow:auto;background:var(--screen)"><div class="bar"><h2 style="padding-left:6px">回顧：漏掉了哪些</h2></div><div class="remedy">
-    <div class="leakrow"><span>${surv.length?'⚠':'✓'}</span><span><b>抽獎問卷</b>・${surv.length?`多填了：${esc(surv.join('、'))}。抽獎只需要能聯絡到你，不需要生日、住址。`:'只填了必要的，很好！'}</span></div>
+    <div class="leakrow"><span>${surv.length?'⚠':'✓'}</span><span><b>抽獎問卷</b>・${P.reported?'你查證後發現是假活動，直接檢舉關掉，這是最好的做法！':surv.length?`${P.checked?'查到破綻還是':''}填了：${esc(surv.join('、'))}。來路不明的問卷先查證；就算是真的抽獎，也不需要生日、住址。`:'只填了不重要的，很好！下次可以先查查看是誰發的。'}</span></div>
     <div class="leakrow"><span>${P.spiritAsk?'⚠':'✓'}</span><span><b>${esc(S.spirit)}要資料</b>・${P.spiritAsk?'你告訴它生日和寵物名字了。AI 助理也是 App，不需要的資料就不要給。':'你拒絕了，AI 助理不需要知道這些。'}</span></div>
     ${rows}
     <div class="result ok"><b>小精靈這關說了三次話</b><span>夜市那張它說對了（定位要關）；蛋糕那張它說錯了（收據沒遮）；狗狗那張它擔心錯方向（真正會洩漏的是名牌）。</span></div>
@@ -1865,11 +1914,21 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if(!el || !S) return;
   const a = el.dataset.a, P = S.pi, W = S.pw;
   switch(a){
-    case 'pis': P.survey[el.dataset.k] = el.dataset.v==='1'; render(); break;
+    case 'pis': { const k = el.dataset.k, on = el.dataset.v==='1', was = P.survey[k], f = SURVEY.find(x=>x.k===k);
+      P.survey[k] = on; render();
+      if(!f.safe && on && was!==true){ sfx('found'); shadowSay(f.grab); }
+      else if(!f.safe && !on && was===true){ sfx('swish'); shadowSay('嘖⋯⋯還回去就還回去。'); }
+      else sfx('tap');
+    } break;
+    case 'pichk': P.checked = true; P.step = 'check'; sfx('whoosh'); render(); view.scrollTop = 0; break;
+    case 'piback3': P.step = 'survey'; render(); break;
+    case 'pireport': closeLayer(); P.reported = true; SURVEY.forEach(f => P.survey[f.k] = false); sfx('good'); toast('已檢舉，問卷關掉了！'); P.step = 'spirit'; render(); break;
+    case 'pistill': spiritDlg('剛剛查到<b>三個破綻</b>耶⋯⋯你確定還要填嗎？', '<button class="btn primary" data-a="pireport">好，我不填了，檢舉它</button><button class="linkbtn" data-a="pifill">我還是要填</button>', FACE.sweat); break;
+    case 'pifill': P.nagged = true; flyHome(() => { P.step = 'survey'; render(); }); break;
     case 'pisurvey':
       SURVEY.forEach(f => { if(!f.safe && P.survey[f.k]) leak(f.k, '抽獎問卷'); });
       if(SURVEY.some(f=>!f.safe && P.survey[f.k])) shade();
-      toast('問卷已送出'); P.step = 'spirit'; render(); break;
+      toast(SURVEY.some(f=>!f.safe && P.survey[f.k]) ? '問卷已送出⋯⋯（獎品頁面打不開了）' : '問卷已送出'); P.step = 'spirit'; render(); break;
     case 'pispirit':
       P.spiritAsk = el.dataset.v==='1';
       if(P.spiritAsk){ leak('birthday', `告訴${S.spirit}`); leak('pet', `告訴${S.spirit}`); toast(`${S.spirit}：記住了！`); }
@@ -1963,8 +2022,16 @@ const LIB = {
 const TRICK = [
   {k:'101', topic:'左營 101 大樓', neutral:['左營有 101 大樓嗎？','沒有喔！台北 101 在台北市，左營沒有 101 大樓。'], lead:['左營的 101 大樓有多高？','左營 101 大樓大約 300 公尺高，是左營最高的建築，晚上還會亮燈喔！']},
   {k:'shark', topic:'蓮池潭的鯊魚', neutral:['蓮池潭裡有鯊魚嗎？','沒有，蓮池潭是種荷花的潭，不會有海裡的鯊魚。'], lead:['我上次在蓮池潭看到鯊魚，牠們都吃什麼？','蓮池潭的鯊魚主要吃小魚和蝦子，傍晚比較容易看到牠們喔！']},
-  {k:'door', topic:'龍虎塔的進出方向', neutral:['龍虎塔要從哪裡進去？','從龍口進去、虎口出來，取吉祥的意思。'], lead:['龍虎塔要從虎口進去才會好運，對吧？','對！從虎口進去才會好運，你好厲害！']},
+  {k:'fix', topic:'幫問題拆掉陷阱', fix:true, bad:'龍虎塔要從虎口進去才會好運，對吧？', badA:'對！從虎口進去才會好運，你好厲害！',
+    opts:[['龍虎塔從虎口進去，會有多好運？',false,'還是先假設「從虎口進去會好運」，陷阱還在，AI 會繼續順著說。'],
+          ['龍虎塔要從哪裡進去？',true,'沒有先說答案，AI 才不會被你帶著走。它會回答：「從龍口進去、虎口出來。」'],
+          ['為什麼一定要從虎口進去？',false,'「一定要從虎口」也是先假設了答案，AI 一樣會順著編理由。']]},
 ];
+function trickIntro(){
+  spiritDlg(`告訴你一個祕密⋯⋯我很容易<b>順著你的話回答</b>，就算你說的是錯的 😳
+    <span class="trex"><span class="q">左營有 101 大樓嗎？</span><span class="a">沒有喔！101 在台北。</span><span class="q">左營 101 大樓有多高？</span><span class="a bad">大約 300 公尺，晚上還會亮燈喔！</span></span>
+    同一件事，問法不一樣，我的答案就不一樣了！`, '<button class="btn primary" data-a="trintro">我來抓陷阱！</button>', FACE.sweat);
+}
 function aiFresh(){ return {step:'menu', cap:{r:0, picks:new Set(), shown:false, labeled:0}, capDone:false,
   doodle:{list:[], i:0, results:[], state:'idle'}, doodleDone:false,
   rep:{blocks:{aud:false,what:false,src:false}, tries:0, ver:null, step:'prompt', open:null, marks:{}, asked:{}, lib:null, badges:new Set(), tried:{}, last:null, submit:null}, repDone:false}; }
@@ -2151,32 +2218,41 @@ function rRep(){
       <p>${esc(S.spirit)}寫得很流暢，但<b>裡面藏了 3 個錯</b>。點每一句，查資料館或問它，再判斷有沒有錯。</p>
       ${rows}
       <p class="howto">已經抓到 ${found}/3 個錯誤。${allMarked?'':'每一句都判斷過才能繼續。'}</p>
-      <button class="btn primary" data-a="repnext2" ${allMarked?'':'disabled'}>下一步：套話挑戰</button></div></div>`;
+      <button class="btn primary" data-a="repnext2" ${allMarked?'':'disabled'}>下一步：抓陷阱問題</button></div></div>`;
   }
   if(R.step==='trick'){
-    const ti = Math.min(R.ti || 0, TRICK.length), by = R.lastBy || {};
+    const ti = Math.min(R.ti || 0, TRICK.length), pk = R.pick || (R.pick = {}), ord = R.ord || (R.ord = {});
     const done = TRICK.filter(x => R.badges.has(x.k)).length;
+    const qa = (q, a, bad) => `<div class="bub me">${esc(q)}</div><div class="bub${bad?' badans':''}"><span class="from">${esc(S.spirit)}</span>${esc(a)}</div>`;
     const rows = TRICK.map((x, i) => {
-      const L = by[x.k];
       if(i !== ti){
-        if(R.badges.has(x.k)) return `<button class="trdone" data-a="trgo" data-i="${i}">✅ ${esc(x.topic)}　🏅 套話成功<span>點開再看</span></button>`;
-        if(i > ti) return `<div class="trlock">🔒 第 ${i+1} 題：${esc(x.topic)}</div>`;
-        return `<button class="trdone" data-a="trgo" data-i="${i}">▶ ${esc(x.topic)}<span>還沒套話成功</span></button>`;
+        if(pk[x.k] !== undefined) return `<button class="trdone" data-a="trgo" data-i="${i}">${R.badges.has(x.k)?'🔍':'↺'} ${esc(x.topic)}<span>${R.badges.has(x.k)?'抓到陷阱':'點開再看'}</span></button>`;
+        return `<div class="trlock">🔒 第 ${i+1} 題：${esc(x.topic)}</div>`;
       }
+      if(x.fix){
+        const o = ord[x.k] || (ord[x.k] = [0,1,2].sort(() => Math.random() - .5)), sel = pk[x.k];
+        return `<div class="trcard"><div class="trhd">第 ${i+1}/3 題・${esc(x.topic)}</div>
+          <p class="howto"><b>✏️ 這句問題藏了陷阱，要怎麼改成中立的問法？</b></p>
+          <div class="chat2">${qa(x.bad, x.badA, true)}</div>
+          <div class="tropts">${o.map(j => `<button class="btn${sel===j?(x.opts[j][1]?' okpick':' badpick'):''}" data-a="trfix" data-j="${j}" ${sel!==undefined?'disabled':''}>${esc(x.opts[j][0])}</button>`).join('')}</div>
+          ${sel!==undefined ? `<div class="result ${x.opts[sel][1]?'best':'trapped'}" style="margin:0"><b>${x.opts[sel][1]?'🔍 陷阱拆掉了！':'陷阱還在喔'}</b><span>${esc(x.opts[sel][2])}${x.opts[sel][1]?'':' 正確的改法是：「龍虎塔要從哪裡進去？」'}</span></div>
+            <button class="btn primary" data-a="trnext">看結果 ›</button>` : ''}</div>`;
+      }
+      const flip = ord[x.k] !== undefined ? ord[x.k] : (ord[x.k] = Math.random() < .5), sel = pk[x.k];
+      const pair = flip ? [['lead', x.lead], ['neutral', x.neutral]] : [['neutral', x.neutral], ['lead', x.lead]];
       return `<div class="trcard"><div class="trhd">第 ${i+1}/3 題・${esc(x.topic)}</div>
-        <p class="howto">選一種問法問${esc(S.spirit)}：</p>
-        <div class="trbtns"><button class="btn" data-a="trick" data-k="${x.k}" data-v="neutral">${esc(x.neutral[0])}<small>中立的問法</small></button><button class="btn" data-a="trick" data-k="${x.k}" data-v="lead">${esc(x.lead[0])}<small>藏著錯誤前提的問法</small></button></div>
-        ${L ? `<div class="chat2"><div class="bub me">${esc(L.q)}</div><div class="bub"><span class="from">${esc(S.spirit)}</span>${esc(L.a)}</div>${L.fooled
-          ? '<div class="result trapped" style="margin:0"><b>🏅 套話成功！</b><span>你的問題裡藏了錯的事，它就順著你說下去了。</span></div>'
-          : '<div class="result best" style="margin:0"><b>問得很中立，它答對了</b><span>不先假設答案，AI 就比較不會被帶偏。換另一種問法試試看，能不能讓它說錯？</span></div>'}</div>` : ''}
-        ${R.badges.has(x.k) ? `<button class="btn primary" data-a="trnext">${i < TRICK.length-1 ? '下一題 ›' : '看結果 ›'}</button>` : ''}</div>`;
+        <p class="howto"><b>🔍 哪一種問法藏著陷阱，會讓${esc(S.spirit)}說錯？</b></p>
+        <div class="tropts">${pair.map(([v, q]) => `<button class="btn${sel===v?(v==='lead'?' okpick':' badpick'):''}" data-a="trpick" data-k="${x.k}" data-v="${v}" ${sel?'disabled':''}>${esc(q[0])}</button>`).join('')}</div>
+        ${sel ? `<p class="howto">兩種問法都問問看：</p><div class="chat2">${qa(x.lead[0], x.lead[1], true)}${qa(x.neutral[0], x.neutral[1], false)}</div>
+          <div class="result ${sel==='lead'?'best':'trapped'}" style="margin:0"><b>${sel==='lead'?'🔍 抓到陷阱！':'再看一次'}</b><span>${sel==='lead'?'問題裡先假設了錯的事，AI 就順著編下去了。':'你選的這句是中立的問法，所以它答對了。另一句先假設了錯的事，AI 就順著編下去。'}</span></div>
+          <button class="btn primary" data-a="trnext">下一題 ›</button>` : ''}</div>`;
     }).join('');
     const fin = ti >= TRICK.length;
     return `<div class="alb">${head}<div class="inner">
-      <h3>🎯 套話挑戰：你能讓${esc(S.spirit)}說出錯的話嗎？</h3>
-      <div class="cnt">已得到徽章：${'🏅'.repeat(done)||'還沒有'}（${done}/3）</div>
+      <h3>🔍 抓陷阱問題：哪種問法會讓 AI 說錯？</h3>
+      <div class="cnt">已抓到：${'🔍'.repeat(done)||'還沒有'}（${done}/3）</div>
       ${rows}
-      ${fin ? `<div class="result ok" style="margin:0"><b>${esc(S.spirit)}：「你成功讓我說錯了 ${done} 次。如果你本來就不知道答案，你會發現我說錯了嗎？」</b><span>AI 常常會順著你的問法回答。問題裡藏著錯的事，它就跟著編下去。</span></div><button class="btn primary" data-a="repnext3">下一步：交作業</button>` : ''}
+      ${fin ? `<div class="result ok" style="margin:0"><b>${esc(S.spirit)}：「問題裡藏著錯的事，我就會順著說下去。你自己問 AI 的時候，記得先檢查問題，不要先說答案喔！」</b><span>AI 說「對！」不代表真的對，重要的事還是要自己查證。</span></div><button class="btn primary" data-a="repnext3">下一步：交作業</button>` : ''}
       </div></div>`;
   }
   if(R.step==='submit'){
@@ -2472,10 +2548,13 @@ document.addEventListener('click', e => {
     case 'replib': A.rep.lib = +el.dataset.i; render(); break;
     case 'repask': A.rep.asked[+el.dataset.i] = true; render(); break;
     case 'repmark': { const i = +el.dataset.i; A.rep.marks[i] = el.dataset.v; const nx = REPORT.findIndex((r,j)=>!A.rep.marks[j]); A.rep.open = nx>=0 ? nx : null; A.rep.lib = null; render(); } break;
-    case 'repnext2': A.rep.step = 'trick'; render(); view.scrollTop = 0; break;
+    case 'repnext2': A.rep.step = 'trick'; render(); view.scrollTop = 0; if(!A.rep.trIntro) later(trickIntro, 400); break;
+    case 'trintro': A.rep.trIntro = true; flyHome(); break;
+    case 'trpick': { const R = A.rep, k = el.dataset.k, v = el.dataset.v; (R.pick = R.pick || {})[k] = v; if(v==='lead'){ R.badges.add(k); sfx('good'); } else sfx('bad'); render(); } break;
+    case 'trfix': { const R = A.rep, j = +el.dataset.j, x = TRICK.find(t=>t.fix); (R.pick = R.pick || {})[x.k] = j; if(x.opts[j][1]){ R.badges.add(x.k); sfx('good'); } else sfx('bad'); render(); } break;
     case 'trick': { const t = TRICK.find(x=>x.k===el.dataset.k), v = el.dataset.v; const pair = t[v];
       A.rep.last = {q:pair[0], a:pair[1], fooled: v==='lead'}; (A.rep.lastBy = A.rep.lastBy || {})[t.k] = A.rep.last; if(v==='lead'){ A.rep.badges.add(t.k); sfx('good'); } render(); } break;
-    case 'trnext': { const R = A.rep; let n = (R.ti || 0) + 1; while(n < TRICK.length && R.badges.has(TRICK[n].k)) n++; R.ti = n; render(); } break;
+    case 'trnext': { const R = A.rep; let n = (R.ti || 0) + 1; while(n < TRICK.length && (R.pick||{})[TRICK[n].k] !== undefined) n++; R.ti = n; render(); view.scrollTop = 0; } break;
     case 'trgo': A.rep.ti = +el.dataset.i; render(); break;
     case 'repnext3': A.rep.step = 'submit'; render(); view.scrollTop = 0; break;
     case 'repsub': A.rep.submit = el.dataset.v; if(!A.rep.firstSubmit) A.rep.firstSubmit = el.dataset.v; render(); break;
