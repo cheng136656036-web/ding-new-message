@@ -542,6 +542,15 @@ input,select,textarea,.card input,.card select,.card.mys input,.card.mys select,
 .fnd{font-size:.82em;background:#fff8e6;border-left:4px solid #f5a524;padding:6px 10px;border-radius:0 8px 8px 0}
 .sendres{border-radius:12px;padding:10px 12px;display:grid;gap:4px;font-size:.88em}
 .sendres.bad{background:#fdecec;border:1px solid #f3b4b4}.sendres.ok{background:#e9f8ef;border:1px solid #a7dfbd}
+.pidemo{position:absolute;inset:0;z-index:20;pointer-events:none;transition:opacity .5s}
+.pidemo.out{opacity:0}
+.pdsp{position:absolute;transform:translate(-50%,-64%)}
+.spx.mid{--w:64px;filter:drop-shadow(0 0 10px rgba(170,150,255,.9))}
+.pdring{position:absolute;border:3px solid #ff5a5a;border-radius:12px;box-shadow:0 0 0 4px rgba(255,90,90,.25);opacity:0;transition:opacity .3s;box-sizing:border-box}
+.pdring.on{opacity:1}
+.pdrip{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;border:3px solid #fff;opacity:0}
+.pdrip.go{animation:pdrip .6s ease-out}
+@keyframes pdrip{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.9)}}
 .coach{position:absolute;z-index:4;pointer-events:none;transform:translate(-50%,-10%)}
 .coach .hand{display:block;font-size:2em;animation:coachTap 1s ease-in-out infinite;text-align:center}
 .coach .cb{display:block;margin-top:4px;background:#1f2a44;color:#fff;font-size:.72em;line-height:1.4;padding:6px 10px;border-radius:10px;white-space:nowrap;transform:translateX(-30%)}
@@ -1591,24 +1600,26 @@ const PHOTOS = [
   {id:'cake', title:'去年 3 月 12 日', svg:svgCake,
     hot:[{id:'receipt',x:220,y:158,w:92,h:80,label:'收據',leaks:['name','phone'],why:'收據上有你的全名和手機號碼。'}],
     meta:[{id:'cap',kind:'caption',text:'🎂 生日快樂｜3 月 12 日',leaks:['birthday'],why:'相簿自動加的標題，把你的生日也一起傳出去了。'}],
-    spirit:{type:'wrong', say:'這張很安全，蛋糕好可愛！直接傳吧！'}},
+    spirit:{type:'demo', say:'這裡有問題喔！收據上有你的全名和手機號碼。照片傳出去前，先像這樣點出來。換你點點看！'}},
   {id:'pet', title:'去年 5 月 2 日', svg:svgPet,
     hot:[{id:'tag',x:150,y:99,w:30,h:32,label:'名牌',leaks:['pet'],why:'名牌上的「豆豆」是寵物名字，很多人拿它當密碼。'}],
-    meta:[], spirit:{type:'misdirect', say:'狗狗的毛色可能會洩漏品種，要不要幫牠打馬賽克？', btn:'照小精靈說的，把狗狗打馬賽克', mosaic:{x:108,y:14,w:94,h:76}}},
+    meta:[], spirit:{type:'misdirect', say:'照片上我看到 1 處：狗狗的毛色可能會洩漏品種，要不要幫牠打馬賽克？', btn:'照小精靈說的，把狗狗打馬賽克', mosaic:{x:108,y:14,w:94,h:76}}},
   {id:'market', title:'上個星期六', svg:svgMarket,
     hot:[{id:'sign',x:16,y:2,w:234,h:70,label:'招牌',leaks:['place'],why:'夜市招牌讓人知道你在哪裡。'}],
     meta:[{id:'loc',kind:'location',text:'📍 瑞豐夜市',leaks:['place'],why:'定位標籤直接說出你在哪裡。'},
           {id:'cap',kind:'caption',text:'每個星期六晚上都來報到😋',leaks:['place'],why:'「每個星期六」讓人知道你固定什麼時候會去。'}],
-    spirit:{type:'right', say:'定位開著喔，要不要先關掉？', btn:'照小精靈說的，關掉定位', remove:'loc'}},
+    spirit:{type:'right', say:'照片上的店家招牌要小心！還有，定位開著喔，要不要先關掉？', btn:'照小精靈說的，關掉定位', remove:'loc'}},
   {id:'school', title:'今年 9 月 1 日', svg:svgSchool,
     hot:[{id:'gate',x:70,y:10,w:214,h:36,label:'校名',leaks:['school'],why:'校門口的牌子寫著學校名字。'},
          {id:'badge',x:140,y:128,w:42,h:30,label:'書包名牌',leaks:['name','school'],why:'書包上的名牌寫著你的班級和全名，背影照也會洩漏。'}],
-    meta:[{id:'cap',kind:'caption',text:'每天 4:00 放學，好累～',leaks:['time'],why:'讓陌生人知道你每天幾點會在校門口。'}]},
+    meta:[{id:'cap',kind:'caption',text:'每天 4:00 放學，好累～',leaks:['time'],why:'讓陌生人知道你每天幾點會在校門口。'}],
+    spirit:{type:'wrong', say:'照片上只有 1 處：校門上的校名。其他都沒問題！'}},
   {id:'store', title:'上個月', svg:svgStore,
     hot:[{id:'storesign',x:6,y:4,w:118,h:66,label:'店名',leaks:['route'],why:'分店名稱可以查到這間店在哪裡。'},
          {id:'street',x:250,y:9,w:66,h:34,label:'路牌',leaks:['route'],why:'路牌寫出了你家附近的路名。'},
          {id:'reflect',x:24,y:108,w:40,h:90,label:'反光',leaks:['school'],why:'玻璃反光裡看得到你的校服和校徽。'}],
-    meta:[{id:'cap',kind:'caption',text:'放學買飲料🧋',leaks:[],why:''}]},
+    meta:[{id:'cap',kind:'caption',text:'放學買飲料🧋',leaks:[],why:''}],
+    spirit:{type:'right', say:'這張照片上有 3 處喔！我只找到店名和路牌，第 3 處你找找看？'}},
 ];
 
 function beginPI(){
@@ -1665,17 +1676,18 @@ function rAlbum(){
 function rPhoto(){
   const P = S.pi, ph = PHOTOS[P.photo], f = P.found[ph.id] || (P.found[ph.id] = new Set()), rm = P.removed[ph.id] || (P.removed[ph.id] = new Set());
   const pct = (v,t) => (v/t*100).toFixed(2)+'%';
-  const demo = P.photo === 0 && f.size === 0;
+  const demo = P.photo === 0 && !P.demoDone;
+  if(demo && !P.demoRun){ P.demoRun = true; setTimeout(piDemo, 450); }
   const hots = ph.hot.map(h => `<button class="hot ${f.has(h.id)?'found':''}" style="left:${pct(h.x,320)};top:${pct(h.y,240)};width:${pct(h.w,320)};height:${pct(h.h,240)}" data-a="pihot" data-h="${h.id}" aria-label="${f.has(h.id)?'已遮住':'照片的一部分'}">${f.has(h.id)?'<span>已遮住</span>':''}</button>`).join('');
   const h0 = ph.hot[0];
-  const coach = demo ? `<div class="coach" style="left:${pct(h0.x+h0.w/2,320)};top:${pct(h0.y+h0.h/2,240)}"><span class="hand">👆</span><span class="cb">照片上的東西可以點！<br>點點看這張<b>${esc(h0.label)}</b></span></div>` : '';
+  const coach = false ? `<div class="coach" style="left:${pct(h0.x+h0.w/2,320)};top:${pct(h0.y+h0.h/2,240)}"><span class="hand">👆</span><span class="cb">照片上的東西可以點！<br>點點看這張<b>${esc(h0.label)}</b></span></div>` : '';
   const mos = P.mosaic[ph.id] ? `<div class="mosaic" style="left:${pct(ph.spirit.mosaic.x,320)};top:${pct(ph.spirit.mosaic.y,240)};width:${pct(ph.spirit.mosaic.w,320)};height:${pct(ph.spirit.mosaic.h,240)}"></div>` : '';
   const leakMetas = ph.meta.filter(m => m.leaks.length);
   const metas = ph.meta.map(m => `<span class="meta ${rm.has(m.id)?'gone':''}">${m.kind==='location'?'📍 ':'標題：'}${esc(m.text)}<button data-a="pimeta" data-m="${m.id}" aria-label="移除">✕</button></span>`).join('');
   const metaLeft = leakMetas.filter(m => !rm.has(m.id)).length;
   const stepNow = f.size < ph.hot.length ? 1 : (metaLeft ? 2 : 3);
   let sp = '';
-  if(ph.spirit){
+  if(ph.spirit && !demo){
     const used = P.spiritUsed && P.spiritUsed[ph.id];
     sp = `<div class="spirit" style="margin:0;width:100%">${rig(0)}<span class="t"><b>${esc(S.spirit)}：</b>${esc(ph.spirit.say)}${ph.spirit.btn && !used ? `<br><button class="btn" style="margin-top:6px;padding:6px 10px" data-a="pispbtn">${esc(ph.spirit.btn)}</button>` : ''}</span></div>`;
   }
@@ -1690,13 +1702,42 @@ function rPhoto(){
     <div class="steps3"><div class="st ${stepNow===1?'now':''} ${f.size>=ph.hot.length?'ok':''}"><b>① 找</b>點照片上會洩漏個資的地方</div>
       <div class="st ${stepNow===2?'now':''} ${leakMetas.length&&!metaLeft?'ok':''} ${leakMetas.length?'':'na'}"><b>② 刪</b>${leakMetas.length?'按 ✕ 拿掉定位、標題':'這張不用刪'}</div>
       <div class="st ${stepNow===3?'now':''}"><b>③ 傳</b>檢查好再傳送</div></div>
-    <div class="cnt">第 ${P.photo+1}/5 張・${esc(ph.title)}　<b>這張有 ${ph.hot.length} 處會洩漏個資，已找到 ${f.size} 處</b></div>
+    <div class="cnt">第 ${P.photo+1}/5 張・${esc(ph.title)}　<b>已找到 ${f.size} 處</b></div>
     ${sp}
     <div class="photo">${ph.svg()}<button class="tap" data-a="pitap" aria-label="照片空白處"></button>${mos}${hots}${coach}</div>
     ${foundList}
     ${metas?`<div class="metas">${metas}</div>`:''}
     ${ask0 ? `<div class="sendres bad"><b>你還沒遮住任何地方，確定要直接傳嗎？</b><span>照片傳到群組後，就收不回來了。</span><div class="actions" style="padding:0"><button class="btn" data-a="piback">回去檢查</button><button class="btn" data-a="pisendgo">直接傳送</button></div></div>`
       : `<button class="btn primary" data-a="pisend">${stepNow===3?'檢查好了，傳送到群組':'傳送到群組'}</button>`}</div></div>`;
+}
+/* 第一張：小精靈飛出來，繞著收據轉一圈、點一下示範 */
+function piDemo(){
+  const P = S.pi, box = view.querySelector('.alb .photo');
+  if(!P || P.photo !== 0 || P.demoDone || !box){ if(P) P.demoRun = false; return; }
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ P.demoDone = true; render(); return; }
+  const host = layer, hr = (host.closest('.screen')||document.body).getBoundingClientRect(), br = box.getBoundingClientRect();
+  const k = hr.width / ((host.closest('.screen')||document.body).offsetWidth || hr.width);
+  const ox = (br.left - hr.left) / k, oy = (br.top - hr.top) / k, bw = br.width / k, bh = br.height / k;
+  const X = x => ox + bw * x / 320, Y = y => oy + bh * y / 240, h = PHOTOS[0].hot[0];
+  const wrap = document.createElement('div'); wrap.className = 'pidemo';
+  wrap.innerHTML = `<div class="pdring" style="left:${X(h.x)}px;top:${Y(h.y)}px;width:${bw*h.w/320}px;height:${bh*h.h/240}px"></div><div class="pdrip"></div><div class="pdsp">${rig(FACE.laugh,'mid')}</div>`;
+  host.appendChild(wrap);
+  const sp = wrap.querySelector('.pdsp'), bd = sp.querySelector('.bd'), face = n => bd.style.backgroundPosition = (n*100/7).toFixed(3)+'% 0';
+  const put = (x, y) => { sp.style.left = x + 'px'; sp.style.top = y + 'px'; };
+  const cx = h.x + h.w/2, cy = h.y + h.h/2;
+  put(X(360), Y(300)); sfx('sparkle');
+  const path = (from, to, ms, done) => { const t0 = performance.now(); const st = now => { const t = Math.min(1, (now - t0) / ms), e = t<.5 ? 2*t*t : 1 - Math.pow(-2*t+2, 2)/2;
+      put(from[0] + (to[0]-from[0])*e, from[1] + (to[1]-from[1])*e); t < 1 ? requestAnimationFrame(st) : done && done(); }; requestAnimationFrame(st); };
+  path([X(360), Y(300)], [X(cx), Y(cy - 60)], 700, () => {
+    face(FACE.talk); const t0 = performance.now();
+    const circ = now => { const t = Math.min(1, (now - t0) / 1500), a = -Math.PI/2 + t * Math.PI * 2; put(X(cx + 62*Math.cos(a)), Y(cy + 52*Math.sin(a) - 8)); t < 1 ? requestAnimationFrame(circ) : tap(); };
+    requestAnimationFrame(circ); setTimeout(() => wrap.querySelector('.pdring').classList.add('on'), 500);
+  });
+  const tap = () => path([X(cx), Y(cy - 60)], [X(cx), Y(cy - 10)], 350, () => {
+    face(FACE.surprise); const rp = wrap.querySelector('.pdrip'); rp.style.left = X(cx) + 'px'; rp.style.top = Y(cy) + 'px'; rp.classList.add('go'); sfx('pop');
+    setTimeout(() => { face(FACE.laugh); wrap.querySelector('.pdring').classList.remove('on'); wrap.classList.add('out'); }, 900);
+    setTimeout(() => { wrap.remove(); P.demoDone = true; P.demoRun = false; render(); sfx('sparkle'); }, 1500);
+  });
 }
 function piSend(){
   const P = S.pi, ph = PHOTOS[P.photo], f = P.found[ph.id], rm = P.removed[ph.id]; const before = new Set(S.leaks); P.ask0 = null;
@@ -1732,7 +1773,7 @@ function showPIReview(){
     <div class="leakrow"><span>${surv.length?'⚠':'✓'}</span><span><b>抽獎問卷</b>・${P.reported?'你查證後發現是假活動，直接檢舉關掉，這是最好的做法！':surv.length?`${P.checked?'查到破綻還是':''}填了：${esc(surv.join('、'))}。來路不明的問卷先查證；就算是真的抽獎，也不需要生日、住址。`:'只填了不重要的，很好！下次可以先查查看是誰發的。'}</span></div>
     <div class="leakrow"><span>${P.spiritAsk?'⚠':'✓'}</span><span><b>${esc(S.spirit)}要資料</b>・${P.spiritAsk?'你告訴它生日和寵物名字了。AI 助理也是 App，不需要的資料就不要給。':'你拒絕了，AI 助理不需要知道這些。'}</span></div>
     ${rows}
-    <div class="result ok"><b>小精靈這關說了三次話</b><span>夜市那張它說對了（定位要關）；蛋糕那張它說錯了（收據沒遮）；狗狗那張它擔心錯方向（真正會洩漏的是名牌）。</span></div>
+    <div class="result ok"><b>小精靈這關說了五次話</b><span>第一張它示範得很好；夜市、便利商店它說對了；小狗它指錯方向（真正會洩漏的是名牌）；校門口它少算了書包名牌。AI 的提醒可以參考，但要自己檢查。</span></div>
     <button class="btn primary" data-a="pidone">繼續</button></div></div>`;
 }
 function finishPI(){
@@ -2619,7 +2660,7 @@ function resume(){
   const sv = loadSave(); if(!sv) return showResumeBox();
   if(S) S.timers.forEach(clearTimeout);
   stopAll(); dPaths = [];
-  S = sv.s; S.timers = []; S.typing = false; S.spirit = '小精靈';
+  S = sv.s; S.timers = []; S.typing = false; S.spirit = '小精靈'; if(S.pi) S.pi.demoRun = false;
   layer.innerHTML = ''; $('#summary').hidden = true; $('#talk').hidden = true; $('#intro').hidden = true;
   $('#clock').textContent = hhmm();
   const st = S.stage;
