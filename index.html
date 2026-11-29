@@ -1053,7 +1053,7 @@ const SFX = (() => {
     ring:    () => { for(let k=0;k<2;k++){ tone(440, .38, {vol:.05, at:k*.5}); tone(480, .38, {vol:.05, at:k*.5}); } },
   };
   /* 真實音效檔（casper.tw 音效庫），還沒載入或載入失敗時用上面的合成音代替 */
-  const FILES = ['shield','cover','tap','key','type','shutter','pop','lock','bad','down','ding','alarm','good','heart','sparkle','swish','whoosh','title','dark','found','buzz','ring','bloom','lightfall'];
+  const FILES = ['shield','cover','tap','key','type','shutter','pop','lock','bad','down','ding','alarm','good','heart','sparkle','swish','whoosh','title','dark','found','buzz','ring','bloom','lightfall','ghost'];
   const buf = {}; let loading = false;
   function load(){
     if(loading) return; loading = true;
@@ -2903,7 +2903,7 @@ function start(nick, spirit, stage, notimer){
   if(stage==='pi'){ S.scamSkipped = true; go('home'); beginPI(); return; }
   if(stage==='pw'||stage==='free'||stage==='talk'){ S.scamSkipped = true; S.piSkipped = true; ['birthday','phone','pet'].forEach(k=>{S.leaks.add(k); S.leakSrc[k]='老師跳關：預設已洩漏';}); go('home');
     if(stage==='pw') beginPW(); else if(stage==='free') beginFree(); else beginTalk(); return; }
-  go('lock'); later(buzz, 400);
+  go('lock'); later(() => { buzz(); sfx('buzz'); }, 400);
 }
 function restart(){ saveNow(); $('#summary').hidden = true; $('#talk').hidden = true; stopAll(); if(S) S.timers.forEach(clearTimeout); showResumeBox(); $('#intro').hidden = false; $('#in-nick').focus(); }
 $('#introform').addEventListener('submit', e => {
@@ -2940,7 +2940,7 @@ function playOpening(done){
     const z = sc[1]; z.classList.remove('buzz'); void z.offsetWidth; z.classList.add('buzz');
   }));
   // 黑影：探頭約 1 秒、眨一次眼
-  at(6100, () => { $('#opshadow').classList.add('peek'); sfx('whoosh'); });
+  at(6100, () => { $('#opshadow').classList.add('peek'); sfx('ghost'); });
   at(6550, () => $('#opshadowimg').src = 'intro/shadow-blink.webp');
   at(6730, () => $('#opshadowimg').src = 'intro/shadow-open.webp');
   at(7150, () => $('#opshadow').classList.remove('peek'));
