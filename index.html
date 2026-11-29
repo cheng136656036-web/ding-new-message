@@ -208,16 +208,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .dbb .slide{width:100%;display:grid;gap:calc(2.2*var(--u));justify-items:center;animation:dbwipe .6s ease-out}
 @keyframes dbwipe{from{opacity:0;filter:blur(3px);transform:translateY(6px)}to{opacity:1;filter:none;transform:none}}
 .dbb .h{font-size:calc(5.6*var(--u));letter-spacing:.05em;line-height:1.35}
+.dbb .ok{color:#9ff0c2;font-weight:900}.dbb .no{color:#ff9bbd;font-weight:900}
 .dbb .y{color:#ffe47a}.dbb .p{color:#ffb3cf}.dbb .g{color:#9ff0c2}.dbb .b{color:#9fd4ff}
 .dbb .u{border-bottom:2px dashed currentColor}
 .dbb .sub{font-size:calc(4*var(--u));line-height:1.6;opacity:.95}
 .dbb .cred{font-size:calc(2.8*var(--u));opacity:.6;line-height:1.4}
 .dbb .num{font-size:calc(13*var(--u));line-height:1;color:#ffe47a}
-.dbb .draws{display:flex;gap:calc(2*var(--u));justify-content:center}
-.dbb .draw{display:grid;gap:calc(1*var(--u));justify-items:center;font-size:calc(3.6*var(--u))}
-.dbb .pic{width:calc(22*var(--u));aspect-ratio:1;border:1.5px dashed rgba(246,243,230,.5);border-radius:calc(2*var(--u));display:grid;place-items:center;overflow:hidden}
-.dbb .pic img{width:88%;height:88%;object-fit:contain}
-.dbb .pic img.mine{width:100%;height:100%;filter:invert(1) grayscale(1) brightness(1.15);mix-blend-mode:screen}
+.dbb .draws{display:flex;gap:calc(3*var(--u));justify-content:center;width:100%}
+.dbb .draw{display:grid;gap:calc(1*var(--u));justify-items:center;font-size:calc(3.6*var(--u));width:calc(22*var(--u));min-width:0;white-space:nowrap}
+.dbb .pic{position:relative;width:calc(22*var(--u));max-width:100%;aspect-ratio:1;border:1.5px dashed rgba(246,243,230,.5);border-radius:calc(2*var(--u));display:grid;place-items:center;overflow:hidden}
+.dbb .pic img{position:absolute;left:6%;top:6%;width:88%;height:88%;object-fit:contain}
+.dbb .pic img.mine{left:0;top:0;width:100%;height:100%;filter:invert(1) grayscale(1) brightness(1.15);mix-blend-mode:screen}
 .dbb .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(1*var(--u));width:70%}
 .dbb .cats img{width:100%;opacity:.85}
 .dbb .feat{display:flex;gap:calc(2*var(--u));flex-wrap:wrap;justify-content:center;font-size:calc(4*var(--u))}
@@ -2372,7 +2373,7 @@ function dbSlides(){
   const sl = [
     { f:FACE.laugh, tap:false,
       b:`<div class="h">${esc(S.spirit)}猜對了 <span class="y">${got}/${R.length}</span> 張</div>
-         <div class="draws">${R.map(r=>`<div class="draw"><div class="pic">${pic(r)}</div><span>${esc(r.zh)} <span class="${r.ok?'g':'p'}">${r.ok?'✓':'✗'}</span></span></div>`).join('')}</div>`,
+         <div class="draws">${R.map(r=>`<div class="draw"><div class="pic">${pic(r)}</div><span>${esc(r.zh)} <span class="${r.ok?'ok':'no'}">${r.ok?'✓':'✗'}</span></span></div>`).join('')}</div>`,
       s:'你知道我為什麼猜得到嗎？<br>因為我<b>看過好多好多人的畫</b>！' },
     { f:FACE.surprise, tap:true, snd:'ding',
       b:`<div class="sub">我學的是 Google「Quick, Draw!」<br>全世界玩家畫的塗鴉</div>
@@ -2393,7 +2394,7 @@ function dbSlides(){
       s:'<b>不是你畫得不好</b>，是我沒看過這種畫法。<br>我只會我看過的東西。' }
     : { f:FACE.laugh, tap:true,
       b:`<div class="h">全部猜對！🎉</div>
-         <div class="draws">${R.map(r=>`<div class="draw"><div class="pic"><img src="ui/chalk-${enOf(r)}.webp" alt=""></div><span>大家畫的${esc(r.zh)}</span></div>`).join('')}</div>
+         <div class="draws">${R.map(r=>`<div class="draw"><div class="pic"><img src="ui/chalk-${enOf(r)}.webp" alt=""></div><span>${esc(r.zh)}</span></div>`).join('')}</div>
          <div class="sub">因為你畫的，<span class="y">跟大家最常畫的很像</span></div>`,
       s:'如果你畫了一種<b>我沒看過的畫法</b>，我就猜不到了。我只會我看過的東西。' },
     { f:FACE.laugh, tap:true,
