@@ -209,6 +209,19 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 @keyframes dbwipe{from{opacity:0;filter:blur(3px);transform:translateY(6px)}to{opacity:1;filter:none;transform:none}}
 .dbb .h{font-size:calc(5.6*var(--u));letter-spacing:.05em;line-height:1.35}
 .dbb .ok{color:#9ff0c2;font-weight:900}.dbb .no{color:#ff9bbd;font-weight:900}
+.dbb .errs{display:grid;gap:calc(1.6*var(--u));width:92%;text-align:left}
+.dbb .er{display:grid;grid-template-columns:calc(6*var(--u)) 1fr;gap:calc(2*var(--u));align-items:center;border:1.5px dashed rgba(246,243,230,.45);border-radius:calc(2.4*var(--u));padding:calc(1.4*var(--u)) calc(2.4*var(--u))}
+.dbb .er b{display:block;font-size:calc(3.9*var(--u));font-weight:400}.dbb .er small{display:block;font-size:calc(3.2*var(--u));color:#9ff0c2}
+.dbb .mk{font-size:calc(5*var(--u));font-weight:900}.dbb .mk.ok{color:#9ff0c2}.dbb .mk.no{color:#ff9bbd}
+.dbb .neq{display:flex;gap:calc(3*var(--u));align-items:center;font-size:calc(6.2*var(--u))}.dbb .neq b{font-size:1.2em;color:#ffe47a}
+.dbb .qa{display:grid;grid-template-columns:1fr 1fr;gap:calc(2*var(--u));width:96%;text-align:left}
+.dbb .qa .col{border:2px solid;border-radius:calc(3*var(--u));padding:calc(2*var(--u)) calc(2.4*var(--u));display:grid;gap:calc(1*var(--u))}
+.dbb .qa .good{border-color:#9ff0c2}.dbb .qa .bad{border-color:#ff9bbd}
+.dbb .qa small{font-size:calc(3.1*var(--u))}.dbb .qa b{font-size:calc(3.7*var(--u));font-weight:400;color:#ffe47a}.dbb .qa span{font-size:calc(3.3*var(--u));line-height:1.5}
+.dbb .steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(1.6*var(--u));width:96%}
+.dbb .steps3>div{display:grid;gap:calc(1*var(--u));justify-items:center;border:1.5px dashed rgba(246,243,230,.45);border-radius:calc(3*var(--u));padding:calc(2.6*var(--u)) calc(1*var(--u))}
+.dbb .steps3 i{font-style:normal;width:calc(7.6*var(--u));height:calc(7.6*var(--u));border-radius:50%;border:2px solid #ffe47a;color:#ffe47a;display:grid;place-items:center;font-size:calc(4*var(--u))}
+.dbb .steps3 b{font-size:calc(3.8*var(--u));font-weight:400}.dbb .steps3 small{font-size:calc(3*var(--u));opacity:.85}
 .dbb .y{color:#ffe47a}.dbb .p{color:#ffb3cf}.dbb .g{color:#9ff0c2}.dbb .b{color:#9fd4ff}
 .dbb .u{border-bottom:2px dashed currentColor}
 .dbb .sub{font-size:calc(4*var(--u));line-height:1.6;opacity:.95}
@@ -281,7 +294,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .ht{color:#e2d2d6}.ht.on{color:#e0457b}
 .qn{color:var(--muted)}
 .parents{display:flex;justify-content:center;align-items:flex-end;gap:4%;min-height:0}
-.pfig{width:min(300px,44%);display:grid;justify-items:center;transition:transform .25s;opacity:.82}
+.pfig{width:min(300px,44%);display:grid;justify-items:center;transition:transform .25s;opacity:.92}
 .pfig.speak{transform:translateY(-6px) scale(1.04);opacity:1}
 .pfig svg{width:100%;height:auto;display:block}
 .pfig .pimg{display:block;width:100%;aspect-ratio:1;background-size:400% 200%;background-repeat:no-repeat}
@@ -2412,20 +2425,54 @@ function dbSlides(){
   ];
   return sl;
 }
-function rDBoard(){
-  const D = S.ai.doodle, sl = dbSlides(), bi = Math.min(D.bi||0, sl.length-1), d = sl[bi];
-  if(dbTap !== bi){ dbTap = bi; later(() => sfx(d.snd || 'tap'), 60); }
+function rBoardView(title, sl, bi, key, act){
+  bi = Math.min(bi||0, sl.length-1); const d = sl[bi];
+  if(dbTap !== key+bi){ dbTap = key+bi; later(() => sfx(d.snd || 'tap'), 60); }
   later(() => { view.scrollTop = 0; }, 0);
-  return `<div class="alb dbwrap">${aiHead('二、畫畫猜猜看')}<div class="dboard"><div class="dbstage"><div class="dbbg"></div>
-    <div class="dbb"><div class="slide" key="${bi}">${d.b}</div></div>
+  return `<div class="alb dbwrap">${aiHead(title)}<div class="dboard"><div class="dbstage"><div class="dbbg"></div>
+    <div class="dbb"><div class="slide">${d.b}</div></div>
     <div class="dbfloor">
       <div class="dbbub">${d.s}</div>
       <div class="dbteach">${rig(d.f,'big talk')}<img class="dbptr ${d.tap?'tap':''}" src="ui/pointer.webp" alt=""></div>
     </div>
     <div class="dbctl"><div class="dbdots">${sl.map((_,k)=>`<i class="${k===bi?'on':''}"></i>`).join('')}</div>
-      ${bi>0?'<button class="dbprev" data-a="dbprev" aria-label="上一張">◀</button>':''}
-      <button class="dbnx ${d.end?'end':''}" data-a="${d.end?'ddone':'dbnext'}">${d.end?'我懂了，完成這堂課':'下一步 ▶'}</button></div>
+      ${bi>0?`<button class="dbprev" data-a="${act.prev}" aria-label="上一張">◀</button>`:''}
+      <button class="dbnx ${d.end?'end':''}" data-a="${d.end?act.done:act.next}">${d.end?'我懂了，完成這堂課':'下一步 ▶'}</button></div>
   </div></div></div>`;
+}
+function rDBoard(){ return rBoardView('二、畫畫猜猜看', dbSlides(), S.ai.doodle.bi, 'd', {next:'dbnext', prev:'dbprev', done:'ddone'}); }
+function rbSlides(){
+  const R = S.ai.rep, marks = (R && R.marks) || [];
+  const errs = REPORT.map((r,i)=>({r,i})).filter(x=>!x.r.ok);
+  const got = errs.filter(x=>marks[x.i]==='bad').length;
+  const short = {tower:['龍虎塔要從虎口進去？','龍口進、虎口出'], pavilion:['春秋閣 2010 年才蓋好？','其實是 1953 年'], book:['《左營龍虎塔大百科》','這本書根本不存在']};
+  return [
+    { f:FACE.sorry, tap:true,
+      b:`<div class="h">報告裡藏了 <span class="y">${errs.length}</span> 個錯，你抓到 <span class="y">${got}</span> 個</div>
+         <div class="errs">${errs.map(x=>{ const t = short[x.r.lib] || [x.r.t, x.r.fix||'']; const ok = marks[x.i]==='bad';
+           return `<div class="er"><span class="mk ${ok?'ok':'no'}">${ok?'✓':'✗'}</span><div><b>${esc(t[0])}</b><small>正確：${esc(t[1])}</small></div></div>`; }).join('')}</div>`,
+      s:'我說得<b>很肯定</b>，結果還是錯了⋯⋯連書都是我編出來的 😳' },
+    { f:FACE.sweat, tap:true,
+      b:`<div class="h">AI 為什麼會說錯？</div>
+         <div class="sub">我是照「規律」拼出<span class="y">很像對的句子</span>，<br>不是真的去查過資料。</div>
+         <div class="neq"><span class="b">說得很肯定</span><b>≠</b><span class="p">說得對</span></div>
+         <div class="sub">所以連一本<span class="p">不存在的書</span>，<br>我都能編得像真的一樣。</div>`,
+      s:'還記得第二課嗎？我是<b>找規律</b>的。規律對了，內容卻不一定是真的！' },
+    { f:FACE.talk, tap:true,
+      b:`<div class="h">陷阱問題：問法不一樣，答案就不一樣</div>
+         <div class="qa"><div class="col good"><small>✅ 好的問法</small><b>「左營有 101 大樓嗎？」</b><span>→ 沒有喔！101 在台北。</span></div>
+           <div class="col bad"><small>⚠️ 陷阱問法</small><b>「左營 101 大樓有多高？」</b><span>→ 大約 300 公尺，晚上還會亮燈！</span></div></div>
+         <div class="sub">問題裡<span class="y">先藏了錯的事</span>，AI 就會順著說下去</div>`,
+      s:'所以問 AI 的時候，<b>不要先把答案放進問題裡</b>，我才不會被你帶著走！' },
+    { f:FACE.laugh, tap:true,
+      b:`<div class="h">用 AI 寫作業，三個步驟</div>
+         <div class="steps3"><div><i>1</i><b>一句一句查證</b><small>找可靠的網站、書</small></div><div><i>2</i><b>改成自己的話</b><small>不要整段照抄</small></div><div><i>3</i><b>誠實說有用 AI</b><small>寫在報告最後</small></div></div>`,
+      s:'這樣交出去的作業，<b>內容對、是你自己的，又誠實</b>，老師最喜歡了！' },
+    { f:FACE.talk, tap:false, snd:'good', end:true,
+      b:`<div class="h">🔑 今天的重點</div>
+         <div class="key">AI 說得再肯定，<br>也要<span class="y">自己查證</span>。<br>問的時候不要先藏答案；<br>用的時候要<span class="y">查證</span>、要<span class="p">誠實</span>。</div>`,
+      s:'記住這幾句，你就是<b>會聰明用 AI 的人</b>了 ✨' },
+  ];
 }
 function rDoodle(){
   const D = S.ai.doodle;
@@ -2517,6 +2564,7 @@ function repVersion(){
 }
 function rRep(){
   const R = S.ai.rep;
+  if(R.board) return rBoardView('三、小精靈幫我寫作業', rbSlides(), R.bi, 'r', {next:'rbnext', prev:'rbprev', done:'repfin'});
   const head = aiHead('三、小精靈幫我寫作業');
   if(R.step==='prompt'){
     const blk = (k, label, val) => `<div class="qrow"><div><b>${label}</b><div class="val">${val}</div></div><span class="seg"><button data-a="repblk" data-k="${k}" aria-pressed="${R.blocks[k]}">加上</button><button data-a="repblk0" data-k="${k}" aria-pressed="${!R.blocks[k]}">不加</button></span></div>`;
@@ -2580,7 +2628,7 @@ function rRep(){
       <h3>🔍 抓陷阱問題：哪種問法會讓 AI 說錯？</h3>
       <div class="cnt">已抓到：${'🔍'.repeat(done)||'還沒有'}（${done}/3）</div>
       ${rows}
-      ${fin ? `<div class="result ok" style="margin:0"><b>${esc(S.spirit)}：「問題裡藏著錯的事，我就會順著說下去。你自己問 AI 的時候，記得先檢查問題，不要先說答案喔！」</b><span>AI 說「對！」不代表真的對，重要的事還是要自己查證。</span></div><button class="btn primary" data-a="repnext3">下一步：交作業</button>` : ''}
+      ${fin ? `<div class="result ok" style="margin:0"><b>三個陷阱都抓到了！</b><span>交完作業後，小精靈會在黑板上把重點講一次。</span></div><button class="btn primary" data-a="repnext3">下一步：交作業</button>` : ''}
       </div></div>`;
   }
   if(R.step==='submit'){
@@ -2596,7 +2644,7 @@ function rRep(){
         <button class="btn ${s==='raw'?'primary':''}" data-a="repsub" data-v="raw">直接把${esc(S.spirit)}寫的原文交出去</button>
         <button class="btn ${s==='own'?'primary':''}" data-a="repsub" data-v="own">用改正後的內容，改寫成自己的話，並註明「有使用 AI 協助，並自己檢查過」</button>
         <button class="btn ${s==='hide'?'primary':''}" data-a="repsub" data-v="hide">改寫成自己的話，但不說有用 AI</button></div>
-      ${s?`<div class="result ${s==='own'?'best':'trapped'}" style="margin:0"><b>${esc(fb[s])}</b></div>${s==='own'?'<button class="btn primary" data-a="repdone">完成</button>':'<p class="howto">再選一次看看。</p>'}`:''}
+      ${s?`<div class="result ${s==='own'?'best':'trapped'}" style="margin:0"><b>${esc(fb[s])}</b></div>${s==='own'?'<button class="btn primary" data-a="repdone">下一步：小精靈小黑板 ▶</button>':'<p class="howto">再選一次看看。</p>'}`:''}
       <p class="howto">這就是爸媽約定的第三條：用 AI 做功課，要自己檢查。</p></div></div>`;
   }
   return '';
@@ -2974,7 +3022,10 @@ document.addEventListener('click', e => {
     case 'trgo': A.rep.ti = +el.dataset.i; render(); break;
     case 'repnext3': A.rep.step = 'submit'; render(); view.scrollTop = 0; break;
     case 'repsub': A.rep.submit = el.dataset.v; if(!A.rep.firstSubmit) A.rep.firstSubmit = el.dataset.v; render(); break;
-    case 'repdone': A.repDone = true; A.step = 'menu'; render(); view.scrollTop = 0; break;
+    case 'repdone': A.rep.board = true; A.rep.bi = 0; render(); break;
+    case 'rbnext': A.rep.bi = (A.rep.bi||0) + 1; render(); break;
+    case 'rbprev': A.rep.bi = Math.max(0, (A.rep.bi||0) - 1); render(); break;
+    case 'repfin': A.rep.board = false; A.repDone = true; A.step = 'menu'; render(); view.scrollTop = 0; break;
     case 'fcopen': F.i = POSTS.findIndex(p=>p.id===el.dataset.id); F.step = 'post'; render(); view.scrollTop = 0; break;
     case 'fclist': F.step = 'list'; render(); view.scrollTop = 0; break;
     case 'fctool': { const p = POSTS[F.i], k = el.dataset.k, used = F.used[p.id];
