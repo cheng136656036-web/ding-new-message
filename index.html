@@ -430,6 +430,43 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .lessons{display:grid;gap:14px;padding:0 14px 16px}
 .lesson{display:grid;grid-template-columns:1fr;border:1px solid rgba(160,180,255,.35);padding:0;border-radius:18px;overflow:hidden;background:#fff;text-align:left;cursor:pointer;box-shadow:0 8px 22px rgba(80,60,180,.18);position:relative;font:inherit;color:#1d2433}
 .lsimg{display:block;aspect-ratio:16/8;background-size:cover;background-position:center;position:relative}
+.caprv{display:grid;gap:16px;padding-bottom:22px}
+.caprv .in{opacity:0;transform:translateY(14px);animation:caprvIn .5s ease-out forwards}
+@keyframes caprvIn{to{opacity:1;transform:none}}
+.caprv .big{text-align:center;background:linear-gradient(160deg,#3a6ff0,#6a4ff0);color:#fff;border-radius:22px;padding:18px 12px 20px;box-shadow:0 12px 26px -14px rgba(58,111,240,.8)}
+.caprv .big small{display:block;font-size:1.05em;opacity:.9}
+.caprv .big b{display:block;font-size:4.2em;line-height:1.05;font-variant-numeric:tabular-nums}
+.caprv .big span{font-size:1.25em;font-weight:800}
+.caprv .sp{display:flex;align-items:flex-end;gap:12px;padding-left:10px}
+.caprv .bub{background:#fff;border:2px solid #cfc6ff;border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:1.05em;line-height:1.6;box-shadow:0 6px 16px -10px rgba(80,60,200,.5);margin-bottom:14px;color:#1d2333}
+.caprv h3{margin:0;font-size:1.15em}
+.caprv .flow{display:grid;gap:6px}
+.caprv .step{display:grid;grid-template-columns:78px 1fr;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;border:1.5px solid #e1e7f5;color:#1d2333}
+.caprv .step .ic{width:78px;height:78px;border-radius:12px;display:grid;place-items:center;background:#eef3ff;overflow:hidden}
+.caprv .step .ic.ai{background:#f1edff}.caprv .step .ic .spx.mini{margin:0}
+.caprv .step b{display:block;font-size:1.08em}
+.caprv .step span{color:#5d6782;font-size:.95em;line-height:1.55}
+.caprv .arrow{text-align:center;color:#3a6ff0;font-size:1.3em;line-height:1}
+.caprv .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:100%;height:100%}
+.caprv .mini i{background-image:url(ai/cap1.webp);background-size:300% 300%;position:relative}
+.caprv .mini i.ck::after{content:"✓";position:absolute;left:2px;top:0;color:#fff;font-size:11px;font-style:normal;font-weight:900;background:#3a6ff0;border-radius:50%;width:13px;height:13px;display:grid;place-items:center;line-height:1}
+.caprv .tags{display:grid;gap:4px;font-size:12px;font-weight:800}
+.caprv .tags em{font-style:normal;border-radius:999px;padding:2px 8px;background:#dff5ea;color:#1f9d63}
+.caprv .tags em.n{background:#ffe9e5;color:#d0453a}
+.caprv .split{background:#fff8ef;border:1.5px solid #f6d3a8;border-radius:18px;padding:14px;display:grid;gap:10px;color:#1d2333}
+.caprv .split .srow{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center}
+.caprv .split .rt{display:grid;gap:6px;min-width:0}
+.caprv .split .stile{width:96px;height:96px;border-radius:12px;background-size:300% 300%}
+.caprv .cmeter{height:26px;border-radius:999px;overflow:hidden;display:flex;font-size:.82em;font-weight:800;color:#fff;background:#eee}
+.caprv .cmeter i{display:grid;place-items:center;font-style:normal;width:0;white-space:nowrap;overflow:hidden;transition:width 1.2s ease-out}
+.caprv .cmeter .y{background:#1f9d63}.caprv .cmeter .n{background:#d0453a}
+.caprv .split p{margin:0;line-height:1.7;font-size:1.02em}
+.caprv .split .you{font-size:.9em;color:#8a5a20}
+.caprv .key{background:#fffbe6;border:2.5px solid #f3c64a;border-radius:20px;padding:16px 16px 18px;font-size:1.2em;line-height:1.7;font-weight:800;color:#1d2333}
+.caprv .key::before{content:"🔑 今天的重點";display:block;font-size:.72em;color:#a07400;margin-bottom:4px}
+.caprv .key mark{background:linear-gradient(transparent 55%,#ffe27a 55%);color:inherit}
+.caprv .btn{font-size:1.1em;padding:15px}
+@media (prefers-reduced-motion:reduce){.caprv .in{animation:none;opacity:1;transform:none}}
 .lsimg em{display:none;position:absolute;inset:0;place-items:center;font-style:normal;font-size:54px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
 .lsimg.l1{background-image:url(ui/class-1.webp),linear-gradient(135deg,#5b8cff,#7a5cff)}
 .lsimg.l2{background-image:url(ui/class-2.webp),linear-gradient(135deg,#ff9a5b,#ff5fa2)}
@@ -2186,8 +2223,47 @@ function capCell(c, i, picked, shown, r){
   const stat = shown && c.amb ? `<span class="amb">${c.amb}% 說是貓</span>` : (shown && c.cat ? '<span class="amb yes">貓</span>' : '');
   return `<button class="cell ${picked?'on':''}" data-a="capcell" data-i="${i}" ${shown?'disabled':''} aria-pressed="${picked}" aria-label="第 ${i+1} 格">${inner}${stat}</button>`;
 }
+let capRevRun = false;
+function capExample(){
+  const C = S.ai.cap, H = C.hist || [], out = [];
+  CAP.forEach((R, r) => R.cells.forEach((c, i) => { if(!c.amb) return; const you = (H[r]||[]).includes(i); out.push({r, i, amb:c.amb, you, diff: you !== (c.amb >= 50)}); }));
+  const tiger = out.find(x => x.r===2 && x.i===1);
+  const diff = out.filter(x => x.diff).sort((a,b) => (b.r===2&&b.i===1) - (a.r===2&&a.i===1) || Math.abs(a.amb-50) - Math.abs(b.amb-50));
+  return diff[0] || tiger;
+}
+const CAPNAME = {'1,6':'這隻卡通貓','1,8':'這個貓腳印','2,0':'只露出一點點的貓','2,1':'這隻老虎','2,2':'這隻獅子','2,3':'抱枕上的貓','2,4':'這隻豹','2,5':'這隻貓玩偶','2,8':'只露出耳朵的貓'};
+function rCapReveal(){
+  const ex = capExample(), name = CAPNAME[ex.r+','+ex.i] || '這張圖';
+  if(!capRevRun){ capRevRun = true;
+    later(() => { sfx('ding'); const el = $('#caprvn'); if(!el) return; let n = 0; const t = setInterval(() => { n = Math.min(27, n+1); if(el.isConnected) el.textContent = n; if(n===27) clearInterval(t); }, 28); }, 300);
+    later(() => { const y = $('#caprvy'), n = $('#caprvno'); if(y){ y.style.width = ex.amb+'%'; n.style.width = (100-ex.amb)+'%'; } }, 3900);
+    later(() => sfx('good'), 4400);
+  }
+  const mini = CAP[0].cells.map((c,i)=>`<i class="${c.cat?'ck':''}" style="background-position:${(i%3)*50}% ${Math.floor(i/3)*50}%"></i>`).join('');
+  return `<div class="alb">${aiHead('一、我是真人嗎？')}<div class="inner caprv">
+    <div class="big in" style="animation-delay:.1s"><small>揭曉！你剛剛幫 AI 標了</small><b id="caprvn">0</b><span>張圖！</span></div>
+    <div class="sp in" style="animation-delay:.9s">${rig(FACE.talk,'mid')}<div class="bub">其實⋯⋯<b>我也是這樣學的喔！</b><br>你點的每一格，都可能變成教 AI 的資料。</div></div>
+    <h3 class="in" style="animation-delay:1.5s">你點的答案，去了哪裡？</h3>
+    <div class="flow">
+      <div class="step in" style="animation-delay:1.8s"><div class="ic"><div class="mini">${mini}</div></div><div><b>① 你點了格子</b><span>選出你覺得「是貓」的圖</span></div></div>
+      <div class="arrow in" style="animation-delay:2.1s">▼</div>
+      <div class="step in" style="animation-delay:2.3s"><div class="ic"><div class="tags"><em>✓ 貓</em><em class="n">✗ 不是貓</em><em>✓ 貓</em></div></div><div><b>② 變成「標好答案的資料」</b><span>每張圖都被貼上「貓」或「不是貓」的標籤</span></div></div>
+      <div class="arrow in" style="animation-delay:2.6s">▼</div>
+      <div class="step in" style="animation-delay:2.8s"><div class="ic ai">${rig(FACE.laugh,'mini')}</div><div><b>③ AI 拿來學怎麼認貓</b><span>看了成千上萬張標好的圖，AI 才學會分辨</span></div></div>
+    </div>
+    <h3 class="in" style="animation-delay:3.4s">可是⋯⋯大家意見不一樣的時候呢？</h3>
+    <div class="split in" style="animation-delay:3.6s">
+      <div class="srow"><div class="stile" role="img" aria-label="${name}" style="background-image:url(ai/cap${ex.r+1}.webp);background-position:${(ex.i%3)*50}% ${Math.floor(ex.i/3)*50}%"></div>
+        <div class="rt"><b>${name}算不算貓？</b><div class="cmeter"><i class="y" id="caprvy">${ex.amb}% 是</i><i class="n" id="caprvno">${100-ex.amb}% 不是</i></div><span class="you">你剛剛選了：${ex.you?'是貓':'不是貓'}</span></div></div>
+      <p>有人說是、有人說不是，AI 收到<b>兩種答案</b>，就學不清楚${name.replace(/^這(隻|個|張)/,'')}到底算不算貓，之後也可能跟著認錯。</p>
+    </div>
+    <div class="key in" style="animation-delay:4.3s">AI 學到的，就是<mark>人教它的答案</mark>。大家標錯、標得不一樣，AI 就會<mark>跟著搞混</mark>。</div>
+    <button class="btn primary in" style="animation-delay:4.8s" data-a="capdone">我懂了，完成這堂課</button>
+  </div></div>`;
+}
 function rCap(){
   const C = S.ai.cap, R = CAP[C.r];
+  if(C.reveal) return rCapReveal();
   return `<div class="alb">${aiHead('一、我是真人嗎？')}<div class="inner">
     <div class="captcha"><div class="caphead">${R.title}<small>第 ${C.r+1}/3 組・如果沒有了，就按「確認」</small></div>
       <div class="capgrid">${R.cells.map((c,i)=>capCell(c,i,C.picks.has(i),C.shown,C.r)).join('')}</div>
@@ -2199,8 +2275,7 @@ function capFeedback(){
   let top;
   if(C.r===0){ const right = R.cells.every((c,i)=>!!c.cat===C.picks.has(i)); top = `<div class="result ok" style="margin:0"><b>${right?'全部選對！':'有幾格選得不一樣，標著「貓」的才是貓。'}</b></div>`; }
   else top = `<div class="result ok" style="margin:0"><b>有標百分比的格子，是其他玩家怎麼選的（遊戲模擬）</b><span>連人都意見不一樣！卡通貓、老虎、只露出一點點的貓，到底算不算貓？</span></div>`;
-  return top + (last?`<div class="result best" style="margin:0"><b>揭曉：你剛剛幫 AI 標了 27 張圖！</b><span>這種驗證格子主要是用來分辨你是真人還是機器人。但大家點的答案，也可以變成「標好答案的資料」，拿來教電腦認圖。AI 學到的就是大家點的答案，所以大家意見不一樣時，它也會跟著搞混。</span></div>`:'')
-    + `<button class="btn primary" data-a="capnext">${last?'完成':'下一組'}</button>`;
+  return top + `<button class="btn primary" data-a="capnext">${last?'完成':'下一組'}</button>`;
 }
 /* --- 回合二：畫畫猜猜看（真的 AI） --- */
 let TFP = null, dModel = null, dTimer = null, dPoll = null;
@@ -2738,7 +2813,9 @@ document.addEventListener('click', e => {
     case 'aiexit': S.free.ai = true; go('home'); toast('小精靈教室完成！'); freeCheck(); break;
     case 'capcell': { const i = +el.dataset.i, C = A.cap; if(C.picks.has(i)) C.picks.delete(i); else C.picks.add(i); render(); } break;
     case 'capok': A.cap.shown = true; sfx('pop'); render(); break;
-    case 'capnext': if(A.cap.r < CAP.length-1){ A.cap.r++; A.cap.picks = new Set(); A.cap.shown = false; render(); } else { A.capDone = true; A.step = 'menu'; render(); } break;
+    case 'capnext': { const C = A.cap; (C.hist = C.hist || [])[C.r] = [...C.picks];
+      if(C.r < CAP.length-1){ C.r++; C.picks = new Set(); C.shown = false; render(); } else { C.reveal = true; capRevRun = false; render(); view.scrollTop = 0; } } break;
+    case 'capdone': A.cap.reveal = false; A.capDone = true; A.step = 'menu'; render(); break;
     case 'dretry': dBegin(); break;
     case 'dskip': A.doodle.state = 'done'; A.doodleDone = true; A.step = 'menu'; render(); break;
     case 'dstart': dStartTask(); break;
