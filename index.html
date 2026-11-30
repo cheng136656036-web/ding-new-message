@@ -58,6 +58,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .room.dim::after{opacity:1}
 .room>div{display:none}
 .stage{position:relative;z-index:1;height:100%;display:grid;place-items:center}
+html.kbfix,html.kbfix body{height:auto;overflow:auto}
+html.kbfix .stage{height:auto;place-items:start center;padding:12px 0 60vh}
 .hold{position:relative;height:min(760px, calc(100dvh - 32px));aspect-ratio:.5;max-width:100%}
 
 /* 手 */
@@ -94,10 +96,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .lock .hint{font-size:.85em;opacity:.85;margin-top:8px}
 
 /* 主畫面 */
-.home{padding:18px 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px;align-content:start;
+.home{padding:18px 12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 6px;align-content:start;justify-items:center;
   min-height:100%;background:linear-gradient(170deg,#3a4b6e,#7a8fb8 55%,#e9b38c)}
-.app{background:none;border:0;display:grid;justify-items:center;gap:6px;color:#fff;font-size:.78em;position:relative}
-.app .ic{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;font-size:24px;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.app{background:none;border:0;display:grid;justify-items:center;gap:6px;color:#fff;font-size:.78em;position:relative;width:100%;min-width:0;padding:0;text-align:center;word-break:break-all}
+.app .ic{width:min(54px,100%);height:auto;aspect-ratio:1;border-radius:15px;display:grid;place-items:center;font-size:24px;box-shadow:0 4px 10px rgba(0,0,0,.18)}
 .app .badge{position:absolute;top:-6px;right:6px;background:var(--danger);color:#fff;border-radius:999px;min-width:20px;height:20px;font-size:12px;display:grid;place-items:center;padding:0 5px;font-weight:700}
 .app.dim .ic{opacity:.55}
 .home .widget{grid-column:1/-1;background:rgba(255,255,255,.18);border-radius:18px;padding:14px;color:#fff;display:flex;gap:12px;align-items:center}
@@ -182,8 +184,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .resume .go{margin:0}
 .fchint{background:#eef8f7;border:2px solid #bfe3df;border-radius:16px;padding:12px 14px;margin-top:10px}
 .fchint b{display:block;color:#2f8f8f;font-size:1.05em;margin-bottom:6px}
-.fchint ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:1.02em;font-weight:700;color:#1d2333}
-.fchint li{display:flex;gap:6px;align-items:center}
+.fchint ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr;gap:5px;font-size:.95em;font-weight:700;color:#1d2333}
+.fchint li{display:flex;gap:8px;align-items:center;white-space:nowrap}
 .fchint li i{font-style:normal;width:22px;height:22px;border-radius:50%;background:#2f8f8f;color:#fff;font-size:.8em;display:grid;place-items:center;flex:none}
 .card4{margin:16px;border-radius:24px;background:linear-gradient(165deg,#2f8f8f,#2b6fb5);color:#fff;padding:18px 16px 16px;box-shadow:0 16px 30px -14px rgba(30,90,120,.7);animation:c4up .6s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes c4up{from{opacity:0;transform:translateY(40px) scale(.96)}}
@@ -326,7 +328,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .tspark{position:absolute;pointer-events:none;color:#fff6c4;font-size:16px;text-shadow:0 0 8px #b9a6ff,0 0 3px #fff;animation:tspark 1.6s ease-out forwards}
 @keyframes tspark{0%{opacity:0;transform:translate(0,0) scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1)}}
 @property --m{syntax:'<percentage>';inherits:false;initial-value:-30%}
-.talkphone.shst{place-items:center end;min-height:300px;margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)))}
+.talkphone.shst{position:static;min-height:300px}
+.talkphone.shst .tsh{position:absolute;right:0;top:50%;transform:translateY(-62%)}
+.talkphone.shst .tclear{position:absolute}
 .tsh{position:relative;width:min(190px,48vw);aspect-ratio:360/666}
 .tsh img{width:100%;height:100%;display:block;position:relative;z-index:2}
 .tsh.mist img{animation:tshfade 3.4s ease-in forwards;-webkit-mask-image:linear-gradient(to top,transparent var(--m),#000 calc(var(--m) + 35%));mask-image:linear-gradient(to top,transparent var(--m),#000 calc(var(--m) + 35%))}
@@ -3265,6 +3269,31 @@ rotCheck();
 /* 密碼工廠：手機打字時把倒數區縮成細條，輸入框自動捲到看得到的地方 */
 document.addEventListener('focusin', e => { if(e.target && e.target.id === 'pwin'){ phone.classList.add('kb'); setTimeout(() => { try{ e.target.scrollIntoView({block:'center'}); }catch(x){} }, 320); } });
 document.addEventListener('focusout', e => { if(e.target && e.target.id === 'pwin') setTimeout(() => { if(document.activeElement && document.activeElement.id === 'pwin') return; phone.classList.remove('kb'); }, 120); });
+/* 平板：鍵盤彈出時畫面變矮，手機框不要跟著縮，改成固定原本大小、讓頁面可捲到輸入框 */
+(() => {
+  const hold = document.querySelector('.hold'); if(!hold) return;
+  let baseH = 0, baseIH = window.innerHeight;
+  const typing = () => { const ae = document.activeElement; return ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName); };
+  const measure = () => { if(!typing() && !document.documentElement.classList.contains('kbfix')){ baseH = hold.getBoundingClientRect().height; baseIH = window.innerHeight; } };
+  const apply = () => {
+    if(window.innerWidth <= 600 || !baseH) return;
+    const shrunk = window.innerHeight < baseIH - 80;
+    if(typing() && shrunk){
+      if(!document.documentElement.classList.contains('kbfix')){
+        hold.style.height = baseH + 'px'; document.documentElement.classList.add('kbfix');
+        setTimeout(() => { try{ document.activeElement.scrollIntoView({block:'center'}); }catch(x){} }, 80);
+      }
+    } else if(!typing() || !shrunk){
+      if(document.documentElement.classList.contains('kbfix')){ hold.style.height = ''; document.documentElement.classList.remove('kbfix'); window.scrollTo(0,0); }
+      if(!typing()) measure();
+    }
+  };
+  measure();
+  window.addEventListener('resize', () => setTimeout(apply, 50));
+  if(window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(apply, 50));
+  document.addEventListener('focusin', () => setTimeout(apply, 350));
+  document.addEventListener('focusout', () => setTimeout(apply, 200));
+})();
 const opPortrait = matchMedia('(orientation:portrait)');
 function opPlace(){ const below = $('#opbelow'), sc = document.querySelector('.op4'), st = $('#opstory'), go = $('#opgo');
   if(opPortrait.matches){ below.append(st, go); } else { sc.insertBefore(st, sc.querySelector('.op-hands')); sc.append(go); } }
