@@ -60,6 +60,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .stage{position:relative;z-index:1;height:100%;display:grid;place-items:center}
 html.kbfix,html.kbfix body{height:auto;overflow:auto}
 html.kbfix .stage{height:auto;place-items:start center;padding:12px 0 60vh}
+html.kbfix .pwtop .feed{display:none}
+html.kbfix .pwtop{padding:8px 14px;gap:6px}
 .hold{position:relative;height:min(760px, calc(100dvh - 32px));aspect-ratio:.5;max-width:100%}
 
 /* 手 */
@@ -3281,7 +3283,7 @@ document.addEventListener('focusout', e => { if(e.target && e.target.id === 'pwi
     if(typing() && shrunk){
       if(!document.documentElement.classList.contains('kbfix')){
         hold.style.height = baseH + 'px'; document.documentElement.classList.add('kbfix');
-        setTimeout(() => { try{ document.activeElement.scrollIntoView({block:'center'}); }catch(x){} }, 80);
+        setTimeout(() => { try{ const t = document.querySelector('.pwtop') && document.activeElement.id==='pwin' ? document.querySelector('.pwtop') : document.activeElement; t.scrollIntoView({block:'start'}); }catch(x){} }, 80);
       }
     } else if(!typing() || !shrunk){
       if(document.documentElement.classList.contains('kbfix')){ hold.style.height = ''; document.documentElement.classList.remove('kbfix'); window.scrollTo(0,0); }
