@@ -648,7 +648,8 @@ body.rot #rotate{display:grid;position:fixed;inset:0;z-index:70;place-content:ce
 .card{background:var(--card);border-radius:24px;padding:28px;width:min(560px,100%);display:grid;gap:16px;box-shadow:0 24px 60px -20px rgba(20,30,50,.35)}
 .card h1{font-family:var(--display);font-size:2em;margin:0;letter-spacing:.02em;text-wrap:balance}
 .card .story{line-height:1.85;margin:0;color:var(--ink)}
-.card label{display:grid;gap:6px;font-weight:500}
+.card label{display:grid;gap:6px;font-weight:500;min-width:0}
+.card input,.card select{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
 .card input{font:inherit;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fafbfd;color:var(--ink)}
 .card .pact{background:#f6f3ff;border-radius:14px;padding:12px 16px;margin:0;line-height:1.8}
 .card .pact b{color:var(--spirit)}
@@ -1016,7 +1017,7 @@ body.rot #rotate{display:grid;position:fixed;inset:0;z-index:70;place-content:ce
     <div class="startgrid">
       <p class="pact pnote"><b>爸媽約定</b><br>1. 不認識的人傳的連結，先問爸媽<br>2. 密碼自己記好，不告訴別人<br>3. 用 AI 做功課，要自己檢查<span class="sign">—爸</span></p>
       <div class="fields">
-        <label for="in-nick">你的暱稱<input id="in-nick" maxlength="8" placeholder="例如：小安" autocomplete="off"></label>
+        <label for="in-nick">你的暱稱<input id="in-nick" size="1" maxlength="8" placeholder="例如：小安" autocomplete="off"></label>
         <p class="small">請用暱稱，不要輸入真實姓名。</p>
       </div>
     </div>
